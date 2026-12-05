@@ -121,6 +121,24 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await as('anon');await proxyHeaders();assert.equal(await resolve(),null,'Removed avatar cannot be resolved');
  assert.equal((await db.query('select * from public.community_members()')).rows[0].avatar_url,null);
  await as('authenticated',A);
+ // Directory filters, page overlap, and consent remain database-enforced.
+ await as('anon');
+ assert.equal((await db.query("select * from public.community_members(p_search=>'Test A')")).rows.length,1);
+ for(const field of ['p_search','p_para','p_school','p_country','p_relationship'])assert.equal((await db.query("select * from public.community_members("+field+"=>'unmatched-fixture')")).rows.length,0);
+ await db.exec('reset role');
+ const pagingIds=[];
+ for(let i=0;i<13;i++){
+  const uid='55555555-5555-4555-8555-'+String(i).padStart(12,'0');pagingIds.push(uid);
+  await db.query('insert into auth.users(id,raw_user_meta_data) values($1,$2)',[uid,JSON.stringify({full_name:'Paging fixture '+String(i).padStart(2,'0'),public_profile:true})]);
+ }
+ await as('anon');
+ const first=(await db.query('select * from public.community_members(p_page=>0)')).rows;
+ const second=(await db.query('select * from public.community_members(p_page=>1)')).rows;
+ assert.equal(first.length,13,'Twelve displayed members plus one pagination sentinel');assert.equal(second.length,2);
+ assert.equal(new Set([...first.slice(0,12),...second].map(m=>m.member_key)).size,14,'Stable pagination has no repeated displayed members');
+ await db.exec('reset role');await db.query('update public.profiles set public_profile=false where id=any($1::uuid[])',[pagingIds]);
+ await as('anon');assert.equal((await db.query('select * from public.community_members()')).rows.length,1,'Opt-out removes every paging fixture');
+ await as('authenticated',A);
  const draft=(await db.query('select * from public.save_contribution(null,$1,false)',[JSON.stringify(payload)])).rows[0];assert.equal(draft.status,'draft');
  const id=draft.id;
  // Partial drafts persist without submission requirements and reopen through owner RLS.

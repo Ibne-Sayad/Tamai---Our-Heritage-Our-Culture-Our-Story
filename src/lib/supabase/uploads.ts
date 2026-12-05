@@ -13,9 +13,12 @@ export async function prepareUpload(file:File,avatar=false):Promise<{file:Blob;e
  const bitmap=await createImageBitmap(file);
  try{if(bitmap.width*bitmap.height>40000000)throw new Error("file");const scale=Math.min(1,(avatar?480:1600)/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");if(!ctx)throw new Error("file");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("file")),"image/webp",.82));return{file:blob,extension:blob.type==="image/webp"?"webp":"png"};}finally{bitmap.close();}
 }
-export async function uploadObject(bucket:string,folder:string,file:File,avatar=false){
+export type PreparedUpload={file:Blob;extension:string};
+export async function uploadObject(bucket:string,folder:string,file:File,avatar=false,retry?:{id:string;prepared:PreparedUpload}){
  const c=browserSupabase();if(!c)throw new Error("setup");
- const prepared=await prepareUpload(file,avatar);const path=folder+"/"+crypto.randomUUID()+"."+prepared.extension;
+ const prepared=retry?.prepared??await prepareUpload(file,avatar);const path=folder+"/"+(retry?.id??crypto.randomUUID())+"."+prepared.extension;
  const{error}=await c.storage.from(bucket).upload(path,prepared.file,{contentType:prepared.file.type,upsert:false,cacheControl:"60"});
- if(error)throw error;return path;
+ // A lost response can leave the immutable object in Storage. Retry the same UUID,
+ // never overwrite it; register_media still verifies its owner and contribution.
+ if(error&&!(retry&&(String(error.statusCode)==="409"||error.message==="The resource already exists")))throw error;return path;
 }

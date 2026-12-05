@@ -1,0 +1,21 @@
+.password-field{display:flex;align-items:stretch;width:100%;min-width:0}
+.password-field input{min-width:0;flex:1;border-right:0!important}
+.community-page .password-field .password-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 48px;padding:8px;min-height:48px}
+.password-toggle:focus-visible{outline:2px solid var(--terracotta);outline-offset:2px}
+.developer-credit{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;font-size:12px;color:var(--muted);line-height:1.9;overflow-wrap:anywhere}
+.developer-credit a{text-decoration:underline;text-underline-offset:3px}
+.community-media-list li>*{min-width:0;max-width:100%}.community-media-list .community-image{flex-shrink:0;object-fit:contain;height:auto;max-height:180px}
+.community-media-list span{overflow-wrap:anywhere}.community-attachments input[type=file]{width:100%;min-height:48px}
+@media(max-width:768px){.developer-credit{font-size:14px}.community-media-list li{flex-wrap:wrap}.community-media-list button{min-height:44px}}
+.hero-memorial{min-width:0;width:100%;margin:0;padding:0}
+.hero-memorial>img{display:block;width:100%;height:auto;object-fit:contain;transform:none;border:0;box-shadow:none;background:none}
+.hero-memorial figcaption{justify-content:center;max-width:100%;text-align:center;font-size:18px;line-height:1.65}
+.hero-memorial figcaption::before,.hero-memorial figcaption::after{content:"";height:1px;flex:1 1 16px;min-width:12px;max-width:60px;background:var(--line)}
+.hero-tagline{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.hero-tagline .small-diamond{flex-shrink:0}
+.hero-tagline>span:last-child{min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.hero-tagline:lang(bn){font-family:var(--font-bangla),sans-serif;line-height:1.85;letter-spacing:0;font-kerning:normal;font-synthesis:none}
+@media(max-width:767px){.hero-memorial figcaption{font-size:16px}}
+@media(min-width:1280px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px}}
+@media(min-width:768px) and (max-width:1279px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
+@media(max-width:767px){.hero.container{width:calc(100% - 40px);margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:32px}.hero-copy{min-width:0}.hero-buttons>a{min-height:44px}}

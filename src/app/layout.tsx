@@ -4,6 +4,8 @@ import "./globals.css";
 import "./public-pages.css";
 import { AuthProvider } from "@/components/auth-provider";
 import "./community.css";
+import "./mobile.css";
+import "./v2.css";
 import { LanguageProvider } from "@/components/language-provider";
 
 const headingFont = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], display: "swap", variable: "--font-heading" });

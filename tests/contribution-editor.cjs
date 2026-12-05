@@ -2,13 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function load(path,requires){
- const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>requires[id],Error});return exports;
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>requires[id],Error,window:{addEventListener(){},removeEventListener(){}},URL:{createObjectURL:()=>"blob:preview",revokeObjectURL(){}},crypto:{randomUUID:()=>"file-"+Math.random()}});return exports;
 }
 const {communityTranslations}=load('src/content/community.ts',{});
 function mount(locale,initial,initialMedia=[]){
  const state=[],effects=[],pending=[];let cursor=0,effectCursor=0,tree;
- const calls=[],routes=[];let media=initialMedia,registrationError=false,cleanupThrows=false,uploadFails=false;
+ const calls=[],routes=[];let media=initialMedia,registrationError=false,cleanupThrows=false,uploadFails=false,serial=0;
  const react={
+  useRef(initial){const i=cursor++;if(!(i in state))state[i]={current:initial};return state[i];},
   useState(initial){const i=cursor++;if(!(i in state))state[i]=initial;return[state[i],value=>{state[i]=typeof value==='function'?value(state[i]):value;}];},
   useEffect(fn,deps){const i=effectCursor++;if(!effects[i]||deps.some((d,j)=>d!==effects[i].deps[j])){effects[i]?.cleanup?.();effects[i]={deps};pending.push(()=>{effects[i].cleanup=fn();});}}
  };
@@ -23,7 +24,8 @@ function mount(locale,initial,initialMedia=[]){
  const {ContributionEditor}=load('src/components/contribution-editor.tsx',{
   react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{},'next/navigation':{useRouter:()=>({replace:path=>routes.push(path)})},
   '@/lib/supabase/client':{browserSupabase:()=>client},
-  '@/lib/supabase/uploads':{uploadObject:async(bucket,folder,file)=>{calls.push({name:'upload',bucket,folder,file});if(uploadFails)throw new Error('file');return folder+'/random.'+(file.type==='application/pdf'?'pdf':'webp');}},
+  '@/lib/supabase/uploads':{prepareUpload:async file=>{if(file.type==='bad')throw new Error('file');return{file,extension:file.type==='application/pdf'?'pdf':'webp'};}},
+  '@/lib/contribution-attachments':{attachPending:async(c,id,owner,item)=>{calls.push({name:'upload',bucket:item.file.type==='application/pdf'?'contribution-documents':'contribution-images',folder:owner+'/'+id});if(registrationError)throw new Error('interrupted');return{id:'media-'+(++serial),bucket:item.file.type==='application/pdf'?'contribution-documents':'contribution-images',path:owner+'/'+id+'/'+item.id,original_name:item.file.name};}},
   '@/types/community':{contributionTypes:['history']},'./language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale],public:{contribution:{types:['History']}}}})},
   './auth-provider':{useAuth:()=>({user:{id:'owner-id'},loading:false})},'./community-shared':{PrivateMedia}
  });
@@ -31,42 +33,44 @@ function mount(locale,initial,initialMedia=[]){
  function nodes(node){if(!node||typeof node!=='object')return[];if(Array.isArray(node))return node.flatMap(n=>nodes(n));return[node,...nodes(node.props?.children)];}
  const find=predicate=>nodes(tree).find(predicate);
  const fileInput=()=>find(n=>n.type==='input'&&n.props.type==='file');
- const status=()=>find(n=>n.props?.role==='status')?.props.children;
- async function select(type){return fileInput().props.onChange({target:{files:[{type,name:type==='application/pdf'?'source.pdf':'image.jpg'}],value:'selected'}});}
+ const status=()=>{const value=find(n=>n.props?.role==='status')?.props.children;return Array.isArray(value)?value.filter(v=>typeof v==='string').join(''):value;};
+ async function select(type){fileInput().props.onChange({target:{files:[{type,name:type==='application/pdf'?'source.pdf':'image.jpg',size:10,lastModified:1}],value:'selected'}});await tick();render();}
+ async function save(submit=false){if(submit)find(n=>n.type==='form').props.onSubmit({preventDefault(){}});else find(n=>n.type==='button'&&n.props.children===communityTranslations[locale].saveDraft).props.onClick();await tick();render();}
+ function fill(){for(const n of nodes(tree)){if(n.type==='input'&&n.props.required)n.props.onChange({target:{value:'Title'}});if(n.type==='textarea'&&n.props.required)n.props.onChange({target:{value:'Source and story'}});if(n.type==='input'&&n.props.type==='checkbox')n.props.onChange({target:{checked:true}});}render();}
+
  render();
- return{render,find,fileInput,status,select,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
+ return{render,find,fileInput,status,select,save,fill,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
 }
 (async()=>{
  for(const locale of ['en','bn']){
   const t=communityTranslations[locale],app=mount(locale);
-  assert.equal(app.fileInput().props.disabled,true,'Unsaved contributions cannot upload');
-  app.find(n=>n.type==='button'&&n.props.children===t.saveDraft).props.onClick();
-  await tick();app.render();await tick();app.render();
-  assert.equal(app.fileInput().props.disabled,false,'Saving a draft enables upload');
-  assert.deepEqual(app.routes,['/dashboard/contributions/contribution-id']);
-  for(const type of ['image/jpeg','application/pdf']){
-   const operation=app.select(type);app.render();
-   assert.equal(app.status(),t.uploading);assert.equal(app.fileInput().props.disabled,true);
-   await operation;app.render();assert.equal(app.status(),t.uploaded);
-   const upload=app.calls.filter(c=>c.name==='upload').at(-1);
-   assert.equal(upload.folder,'owner-id/contribution-id');
-   assert.equal(upload.bucket,type==='application/pdf'?'contribution-documents':'contribution-images');
-  }
-  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image),'Image thumbnail uses private signed preview');
-  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.bucket==='contribution-documents'&&!n.props.image),'PDF has private open/preview link');
-  await app.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();app.render();
-  assert(app.calls.some(c=>c.name==='remove_media'));assert(app.calls.some(c=>c.name==='storage.remove'));
-  app.failRegistration();await assert.doesNotReject(()=>app.select('application/pdf'));app.render();
-  assert.equal(app.status(),t.uploadError,'Cleanup failure must not swallow original upload error');
-  assert.equal(app.fileInput().props.disabled,false,'A failed upload permits retry');
-  const invalid=mount(locale,{...app.record});await tick();invalid.render();invalid.failUpload();
-  await invalid.select('image/jpeg');invalid.render();assert.equal(invalid.status(),t.fileError);
+  assert.equal(app.fileInput().props.disabled,false,'New contributions can select files');
+  await app.select('image/jpeg');await app.select('application/pdf');
+  assert.equal(app.calls.length,0,'Selection does not upload before saving');
+  assert(app.find(n=>n.type==='img'&&n.props.src==='blob:preview'));
+  app.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();await tick();app.render();
+  assert.equal(app.calls.length,0,'Unsaved files can be removed locally');
+  await app.select('image/jpeg');
+  await app.save(true);assert.equal(app.status(),t.confirmRequired);assert.equal(app.calls.length,0);
+  app.fill();await app.save();
+  assert.equal(app.calls[0].name,'save_contribution');assert.equal(app.calls[0].args.p_submit,false);
+  assert.equal(app.calls.filter(c=>c.name==='upload').length,2);
+  assert.equal(app.status(),t.draftSaved);assert.equal(app.routes.length,1);
+  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));
+  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.bucket==='contribution-documents'));
+  await app.save(true);assert.equal(app.status(),t.submitted);
+  assert.equal(app.calls.filter(c=>c.name==='upload').length,2,'Retry/save does not reupload completed files');
+  assert.equal(app.calls.at(-1).args.p_submit,true);assert.equal(app.fileInput().props.disabled,true);
+  const failure=mount(locale);failure.fill();await failure.select('application/pdf');failure.failRegistration();
+  await failure.save(true);assert.equal(failure.status(),t.uploadError);
+  assert(!failure.calls.some(c=>c.name==='save_contribution'&&c.args.p_submit),'Failed attachments prevent submission');
+  assert.equal(failure.routes.length,0,'Failures do not navigate away and discard pending files');
+  const invalid=mount(locale);await invalid.select('bad');assert.equal(invalid.status(),t.fileError);
   const reopened=mount(locale,{...app.record},[{id:'persisted',bucket:'contribution-documents',path:'owner-id/contribution-id/saved.pdf',original_name:'saved.pdf'}]);
-  // Remount performs a fresh owner-scoped attachment query, as the route does.
-  await tick();reopened.render();
-  assert(reopened.find(n=>n.type===reopened.PrivateMedia&&n.props.label==='saved.pdf'),'Reopening loads saved attachments');
-  const locked=mount(locale,{...app.record,status:'submitted'});await tick();locked.render();
-  assert.equal(locked.fileInput().props.disabled,true);assert(!locked.find(n=>n.type==='button'&&n.props.children===t.remove));
+  await tick();reopened.render();assert(reopened.find(n=>n.type===reopened.PrivateMedia&&n.props.label==='saved.pdf'));
+  await reopened.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();reopened.render();
+  assert(reopened.calls.some(c=>c.name==='remove_media'));assert(reopened.calls.some(c=>c.name==='storage.remove'));
+  const full=mount(locale,{...app.record},Array.from({length:7},(_,i)=>({id:String(i),bucket:'contribution-documents'})));await tick();full.render();await full.select('application/pdf');assert.equal(full.status(),t.limit);
  }
- console.log('PASS: EN/BN save-to-upload, progress/success, image/PDF previews, removal, failure/retry and submitted-state locking (mocked transport).');
+ console.log('PASS: EN/BN selection before saving, local preview/removal, save-upload-submit order, validation, failed-upload retention, no repeat completed uploads, reopen/remove and seven-file limit.');
 })().catch(error=>{console.error(error);process.exit(1);});

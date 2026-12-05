@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "./language-provider";
 import { Arrow, Icon } from "./icon";
 import Link from "next/link";
+import Image from "next/image";
+import villageLandmark from "../../public/Tamai Landmark Vintage Textile Collage.png";
 import { Header, Footer } from "./site-shell";
 import { SectionHeading } from "./section-heading";
 
@@ -18,8 +20,9 @@ export function Home() {
   const categoryAnchors = ["history", "culture", "textile", "institutions", "stories", "gallery"];
   return <><a className="skip-link" href="#main">{t.skip}</a><Header /><main id="main">
     <section className="hero container" id="home"><div className="hero-copy"><p className="eyebrow location"><span aria-hidden="true">◇</span> {t.location}</p><p className="hero-kicker">{t.eyebrow}</p><h1>{t.name}<span>.</span></h1><h2>{t.tagline}</h2><p className="hero-description">{t.intro}</p><div className="hero-buttons"><a className="button button-green" href="#explore">{t.explore}<span aria-hidden="true">↓</span></a><Link className="text-link" href="/contribute">{t.share}<Arrow /></Link></div></div>
-      <figure className="hero-art"><div className="art-border"><div className="woven-panel"><div className="woven-sun" aria-hidden="true"/><div className="woven-band band-one"/><div className="woven-band band-two"/><div className="woven-band band-three"/><div className="art-label"><span lang="bn">তামাই</span><span>{t.motif}</span></div></div></div><figcaption><span className="small-diamond" aria-hidden="true">✳</span>{t.motifCaption}</figcaption></figure>
+      <figure className="hero-art hero-memorial"><Image src={villageLandmark} alt={t.community.landmarkAlt} sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1279px) calc((100vw - 92px) / 2), 700px" preload placeholder="blur"/><figcaption><span className="hero-tagline"><span className="small-diamond" aria-hidden="true">✳</span><span>{t.motifCaption}</span></span></figcaption></figure>
     </section>
+
     <div className="values-strip"><div className="container">{t.strip.map((text, i) => <span key={text}><span aria-hidden="true">{["✳", "▥", "◇"][i]}</span>{text}</span>)}</div></div>
     <section className="container section about" aria-labelledby="about-title"><div><p className="eyebrow">{t.aboutLabel}</p><h2 id="about-title">{t.aboutTitle}</h2></div><div className="about-copy"><p>{t.about}</p><p>{t.aboutMore}</p></div></section>
     <section className="archive-section section" id="explore"><div className="container"><SectionHeading eyebrow={t.exploreLabel} title={t.exploreTitle} text={t.exploreText}/><div className="category-grid">{t.categories.map((item, i) => <article id={[0,1,4].includes(i) ? categoryAnchors[i] : undefined} className="category-card" key={item.title}><div className="card-top"><Icon kind={i}/><span className="card-number">{new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 }).format(i + 1)}</span></div><h3>{item.title}</h3><p>{item.description}</p><Link href={i === 0 ? "/history" : i === 1 ? "/culture" : i === 2 ? "/lungi-textile" : i === 3 ? "/institutions" : i === 4 ? "/people-stories" : "/gallery"} className="card-link" aria-label={item.title}><Arrow /></Link></article>)}</div></div></section>
