@@ -30,6 +30,23 @@
 .textile-chapter-nav a:hover { color: var(--terracotta); }
 .textile-editorial,.textile-history-layout,.textile-people { display: grid; grid-template-columns: 1fr 1fr; gap: var(--chapter-gap); }
 .textile-prose p + p { margin-top: 24px; }
+.textile-prose > .textile-prose + p,.textile-prose > p + .textile-prose { margin-top: 24px; }
+.textile-citations { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 12px; line-height: 1.8; }
+.textile-citations a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.textile-citations a:hover { color: var(--terracotta); }
+.textile-citations a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.textile-patterns .textile-prose p,.textile-patterns .textile-citations { color: #d6dece; }
+.textile-statistics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px; margin-top: 35px; }
+.textile-statistics > div { border-top: 3px double var(--line); padding-top: 22px; min-width: 0; }
+.textile-statistics dt { font-size: 14px; color: var(--muted); }
+.textile-statistics dd { margin: 12px 0 0; }
+.textile-statistics strong { display: block; font-family: var(--serif); font-size: clamp(30px,3vw,44px); font-weight: 400; line-height: 1.3; color: var(--green); }
+.textile-statistics dd > p { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.textile-editorial > div,.pattern-heading > div,.textile-people > div,.textile-economy > div { min-width: 0; }
+.textile-references .textile-citations { flex-direction: column; align-items: flex-start; }
+html[lang=bn] .textile-citations,html[lang=bn] .textile-statistics dd > p { font-size: 14px; }
+html[lang=bn] .textile-statistics dt { font-size: 16px; }
+@media(max-width:700px) { .textile-statistics { grid-template-columns: minmax(0,1fr); gap: 25px; } }
 .textile-prose p { color: var(--muted); font-size: 15px; }
 .textile-prose .textile-intro-lead { color: var(--ink); font-size: 21px; line-height: 1.7; }
 .textile-page .textile-archive-note { border-left: 2px solid #ac80574d; padding-left: 19px; font-size: 12px; line-height: 1.85; color: var(--muted); }

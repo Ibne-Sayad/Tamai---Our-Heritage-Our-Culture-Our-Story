@@ -4,12 +4,149 @@ export type HistoryStatus = "documented" | "oral" | "memory" | "review";
 export const historyStatuses: HistoryStatus[] = ["documented", "oral", "memory", "review"];
 export const historyPhases = ["settlement", "institutions", "weaving", "liberation", "powerlooms", "modern"] as const;
 export type HistoryPhase = typeof historyPhases[number];
-// These are research themes, not sourced historical entries. Change a status
-// only when actual source material and its provenance have been reviewed.
-export const historyTimeline: ReadonlyArray<{ id: HistoryPhase; status: HistoryStatus }> =
-  historyPhases.map(id => ({ id, status: "review" }));
+export const historyReferences = {
+  "weaving": {
+    "href": "https://www.prothomalo.com/bangladesh/district/pmzr1t14wu",
+    "en": "Prothom Alo — Tamai’s weaving village",
+    "bn": "প্রথম আলো — লুঙ্গি তৈরির গ্রাম তামাই"
+  },
+  "bazar": {
+    "href": "https://www.ittefaq.com.bd/amp/536975/",
+    "en": "The Daily Ittefaq — Tamai Bazar, 14 July 2013",
+    "bn": "দৈনিক ইত্তেফাক — তামাই বাজার, ১৪ জুলাই ২০১৩"
+  },
+  "battle": {
+    "href": "https://songramernotebook.com/archives/499565",
+    "en": "Songramer Notebook — Tamai Poshchimpara battle (1971)",
+    "bn": "সংগ্রামের নোটবুক — তামাই পশ্চিমপাড়া যুদ্ধ (১৯৭১)"
+  },
+  "belkuchi": {
+    "href": "https://songramernotebook.com/archives/501659",
+    "en": "Songramer Notebook — Belkuchi in the Liberation War",
+    "bn": "সংগ্রামের নোটবুক — মুক্তিযুদ্ধে বেলকুচি উপজেলা"
+  },
+  "covid": {
+    "href": "https://www.tbsnews.net/economy/covid-19-puts-sirajganj-lungi-factories-dire-straits-289288",
+    "en": "The Business Standard — pandemic pressures, August 2021",
+    "bn": "দ্য বিজনেস স্ট্যান্ডার্ড — মহামারিকালীন সংকট, আগস্ট ২০২১"
+  }
+};
+export type HistoryReference = keyof typeof historyReferences;
+export const historyChronology: ReadonlyArray<{ date: string; en: string; bn: string; title: Record<Locale, string>; sources: HistoryReference[] }> = [
+  {
+    "date": "1971-08-20",
+    "en": "20 August 1971",
+    "bn": "২০ আগস্ট ১৯৭১",
+    "title": {
+      "en": "Freedom fighters arrive in Tamai",
+      "bn": "তামাইয়ে মুক্তিযোদ্ধাদের আগমন"
+    },
+    "sources": [
+      "battle"
+    ]
+  },
+  {
+    "date": "1971-08-21",
+    "en": "21 August 1971",
+    "bn": "২১ আগস্ট ১৯৭১",
+    "title": {
+      "en": "The Tamai Poshchimpara battle",
+      "bn": "তামাই পশ্চিমপাড়া যুদ্ধ"
+    },
+    "sources": [
+      "battle",
+      "belkuchi"
+    ]
+  },
+  {
+    "date": "1971-08-22",
+    "en": "22 August 1971",
+    "bn": "২২ আগস্ট ১৯৭১",
+    "title": {
+      "en": "Looting and arson in the village",
+      "bn": "গ্রামে লুটপাট ও অগ্নিসংযোগ"
+    },
+    "sources": [
+      "battle"
+    ]
+  },
+  {
+    "date": "2013-07-14",
+    "en": "14 July 2013",
+    "bn": "১৪ জুলাই ২০১৩",
+    "title": {
+      "en": "Ittefaq reports on Tamai Bazar; publication date, not its founding date",
+      "bn": "তামাই বাজার নিয়ে ইত্তেফাকের প্রতিবেদন; এটি প্রকাশের তারিখ, প্রতিষ্ঠার নয়"
+    },
+    "sources": [
+      "bazar"
+    ]
+  },
+  {
+    "date": "2021-08",
+    "en": "August 2021",
+    "bn": "আগস্ট ২০২১",
+    "title": {
+      "en": "The Business Standard reports pandemic disruption; publication period",
+      "bn": "মহামারিকালীন সংকট নিয়ে দ্য বিজনেস স্ট্যান্ডার্ডের প্রতিবেদন প্রকাশের সময়"
+    },
+    "sources": [
+      "covid"
+    ]
+  }
+];
+// Published accounts are attributed; settlement and name origins remain unresolved.
+export const historyTimeline: ReadonlyArray<{ id: HistoryPhase; status: HistoryStatus; sources: HistoryReference[] }> = [
+  {
+    "id": "settlement",
+    "status": "review",
+    "sources": [
+      "battle",
+      "weaving"
+    ]
+  },
+  {
+    "id": "weaving",
+    "status": "documented",
+    "sources": [
+      "weaving"
+    ]
+  },
+  {
+    "id": "institutions",
+    "status": "documented",
+    "sources": [
+      "bazar"
+    ]
+  },
+  {
+    "id": "liberation",
+    "status": "documented",
+    "sources": [
+      "battle",
+      "belkuchi"
+    ]
+  },
+  {
+    "id": "powerlooms",
+    "status": "documented",
+    "sources": [
+      "weaving"
+    ]
+  },
+  {
+    "id": "modern",
+    "status": "documented",
+    "sources": [
+      "covid"
+    ]
+  }
+];
 
 const en = {
+  sourceLinksLabel: "Sources",
+  referencesTitle: "References",
+  chronologyTitle: "Dated events and reports",
   title: "History of Tamai",
   subtitle: "A village remembered through records, stories and generations.",
   eyebrow: "OUR ROOTS, CAREFULLY REMEMBERED",
@@ -24,7 +161,7 @@ const en = {
   introTitle: "Written in records.\nRemembered by people.",
   introLead: "Tamai’s history belongs in both the records that survive and the memories people carry.",
   introText: "Village histories are often kept by families, elders, institutions and community storytelling. This archive aims to bring those materials together, record where they came from, compare accounts and preserve them over time.",
-  introNote: "The historical sections below are a framework for future documentation. No local historical records or individual testimonies have been published here yet.",
+  introNote: "The accounts below identify published sources. Oral traditions and future personal testimonies are kept distinct; publication does not resolve every historical uncertainty.",
   legendTitle: "How to read this archive",
   legendNote: "These labels describe the source or review state of an entry. They are not interchangeable, and a recollection is not automatically a verified historical fact.",
   statuses: {
@@ -35,25 +172,49 @@ const en = {
   },
   timelineLabel: "A HISTORY STILL TAKING SHAPE",
   timelineTitle: "Threads of the\nvillage story.",
-  timelineText: "An expandable outline of themes to investigate. These phases are not a dated chronology and may overlap.",
-  timelineNote: "All six themes currently remain under review. A theme is not evidence that a particular event or date has been established.",
+  timelineText: "Dated events and reports, followed by overlapping themes in village history.",
+  timelineNote: "The weaving account draws on local recollections reported by Prothom Alo. The settlement date remains unknown; figures belong to their reporting period.",
   timeline: {
-    settlement: { title: "Early settlement and village formation", text: "How did the village take shape? Family accounts, land records and other local material may help document settlement over generations.", material: "To seek: settlement accounts and available records." },
-    institutions: { title: "Growth of community institutions", text: "Schools, places of worship, markets and shared facilities can help trace village development. Their individual histories and dates await verification.", material: "To seek: institutional records and photographs." },
-    weaving: { title: "Development of weaving and textile identity", text: "Weaving is part of Tamai’s identity. The course of its development is a subject for research through family histories, workshop material and local accounts.", material: "To seek: craft memories and workshop records." },
-    liberation: { title: "Liberation War period", text: "A place for carefully reviewed records and recollections connected with the 1971 Liberation War. No specific local event is asserted in this outline.", material: "To seek: documents and contextualized testimony." },
-    powerlooms: { title: "Expansion of power loom and local business", text: "Tamai has a present-day power loom and lungi business. When and how individual businesses developed should be established through sources, not assumptions.", material: "To seek: business records and first-hand accounts." },
-    modern: { title: "Modern Tamai", text: "Changes in everyday life, local places and community activity can be documented through photographs, records and the experiences of residents.", material: "To seek: contemporary records and community photographs." },
+    "settlement": {
+      "title": "Origins and Identity",
+      "text": "Tamai is a village in Bhangabari Union of Belkuchi Upazila, Sirajganj District, Bangladesh. It is located approximately 17 kilometres south of Sirajganj town.",
+      "material": "Settlement date and name origin remain unverified."
+    },
+    "weaving": {
+      "title": "A Village of Weavers",
+      "text": "According to local historical accounts documented by Prothom Alo, weaving in Tamai began more than a century ago.\n\nEarlier generations of artisans produced lungis, sarees and gamchas using traditional handlooms. As demand and production methods changed, local producers increasingly concentrated on lungi manufacturing.\n\nOver time, mechanized power looms replaced many traditional handlooms, transforming the village into a major textile-production centre.\n\nThis transformation created opportunities for weavers, entrepreneurs, traders and workers, including people arriving from other districts.",
+      "material": "Published local accounts; no exact founding year established."
+    },
+    "institutions": {
+      "title": "The History of Tamai Bazar",
+      "text": "Tamai Bazar has long served as an important commercial centre for the surrounding region.\n\nAccording to a report published by The Daily Ittefaq on 14 July 2013, the market was established during British colonial rule.\n\nAt the time of that report, it served approximately 35 villages across Belkuchi and Kamarkhand and was described as a principal marketplace for more than 50,000 people.\n\nThe market supported trade in yarn, dyes, textile products and everyday necessities. Its commercial activities were closely linked to Tamai's weaving industry.\n\nThe 2013 report also documented serious infrastructure problems, including damaged roads and flooding during rainfall, which affected local traders and customers.\n\nThese population and market figures describe conditions reported in 2013 and must not be presented as current statistics.",
+      "material": "14 July 2013 — reporting date, not the market’s founding date."
+    },
+    "liberation": {
+      "title": "Tamai During the Liberation War",
+      "text": "On 21 August 1971, freedom fighters and Pakistani forces fought at Tamai Poshchimpara. The account records four deaths, including two freedom fighters, and four wounded freedom fighters. The dedicated section below preserves the names and wider account.",
+      "material": "21 August 1971 — Tamai Poshchimpara battle."
+    },
+    "powerlooms": {
+      "title": "From Handlooms to Power Looms",
+      "text": "Tamai's weaving industry eventually developed into a substantial network of power-loom factories, textile producers and commercial traders.\n\nIn a published report, Prothom Alo described more than 10,000 power looms operating in the village and estimated that approximately 95% of households were connected to the industry in some way.\n\nThe report also described the employment of workers from other districts and the contribution of women involved in yarn preparation and related production activities.\n\nTamai-produced lungis have reached buyers beyond the village and are traded through national brands and commercial networks.\n\nThe loom and household figures are estimates from the reporting period, not independently verified current statistics.",
+      "material": "Reporting-period estimates, not a verified current census."
+    },
+    "modern": {
+      "title": "Challenges and Resilience",
+      "text": "The COVID-19 pandemic severely disrupted Tamai's textile economy.\n\nAn August 2021 report by The Business Standard documented the closure of weaving factories, reduced sales, rising raw-material costs and mounting financial pressure on factory owners.\n\nWorkers faced unemployment or irregular wages, while some factory owners struggled to repay loans and maintain production.\n\nThese events demonstrate how closely the livelihoods of many Tamai families depend on weaving and the wider textile market.\n\nThe report describes conditions during the pandemic and does not establish the industry's present level of recovery.",
+      "material": "August 2021 — pandemic reporting, not evidence of present recovery."
+    }
   },
   warLabel: "REMEMBERING THE LIBERATION WAR",
-  warTitle: "A place for testimony.\nA responsibility to remember.",
-  warText: "Memories connected to the 1971 Liberation War are part of Tamai and the wider Belkuchi–Sirajganj area. This section is reserved for preserving records, local testimonies, names, photographs and memories with care.",
-  warNote: "Local names, sites and event details will be published only with clear sourcing and review. The spaces below identify future collection areas, not accounts already held by this archive.",
+  warTitle: "Tamai During the Liberation War",
+  warText: "Tamai holds an important place in the local history of Bangladesh's Liberation War of 1971.\n\nHistorical accounts document that Tamai High School was among the places used for preliminary liberation-war training in Belkuchi.\n\nOn 20 August 1971, a group of 22 freedom fighters led by Iqbal Hossain arrived in Tamai and received assistance from local residents, including freedom fighter Khandakar Fazlul Haque Bhashani.\n\nOn 21 August 1971, Pakistani troops arrived by gunboat near the Eidgah field at Tamai Poshchimpara, beside the Hurashagar River.\n\nAn armed confrontation followed between the Pakistani forces and freedom fighters.\n\nThe battle resulted in four deaths, including two freedom fighters, and injuries to four freedom fighters.\n\nThe two fallen freedom fighters were:\n- Gaziar Rahman Gazi\n- Hasanuzzaman Lebu\n\nTwo civilians who were also killed were:\n- Abu Bakar Siddique\n- Sukhitannesa\n\nThe historical account records that the fallen freedom fighters were buried at Tamai Poshchimpara cemetery.\n\nOn 22 August, Pakistani troops returned to the village and carried out extensive looting and arson.\n\nA memorial was later constructed at the burial site of the two freedom fighters.\n\nThe account also describes an earlier attack on a passenger boat in the Hurashagar River in which nine people were killed, including Fatema Begum of Tamai Bazar and a Tamai resident named Siddique.",
+  warNote: "These details are attributed to the historical accounts linked below. The burial-site memorial has not been independently identified as the website’s iconic arch landmark. The collection areas below still await original material.",
   warCollections: ["Eyewitness accounts", "Freedom fighter stories", "Old photographs", "Local sites", "Documents"],
   collectionPending: "Awaiting source material",
   originLabel: "A PLACE SHAPED OVER GENERATIONS",
-  originTitle: "Origins, settlement\nand a changing landscape.",
-  originText: "Understanding how a village develops means asking about the families who settled there, the names of neighbourhoods, and changes in land, roads, waterways and community life. In Tamai, these are questions to explore through local material.",
+  originTitle: "Origins and Identity",
+  originText: "Tamai is a village in Bhangabari Union of Belkuchi Upazila, Sirajganj District, Bangladesh. It is located approximately 17 kilometres south of Sirajganj town.\n\nThe village is especially known for its textile industry, traditional weaving skills and production of lungis.\n\nFor generations, weaving has influenced local livelihoods and the development of Tamai's commercial identity.\n\nThe exact origin of the name \"Tamai\" and the date of the village's earliest settlement have not yet been established through verified historical records.",
   originThemes: ["Family settlement patterns", "Neighbourhoods & local areas", "Land, roads & waterways", "Changes in community life"],
   nameTitle: "Origin of the name Tamai",
   researchStatus: "Community research in progress",
@@ -73,8 +234,8 @@ const en = {
   principleText: "Oral history has value in its own right. We will identify who is speaking, when an account was shared and what is remembered directly or passed down. A testimony will remain identified as testimony, even when it differs from a written record.",
   voicesNote: "No interview or personal quotation is presented here yet. Future accounts will be shared with permission.",
   sourcesLabel: "THE MATERIAL BEHIND THE STORY",
-  sourcesTitle: "Sources & evidence.",
-  sourcesText: "A history becomes easier to understand when we can see its sources. These are the kinds of material the archive aims to preserve.",
+  sourcesTitle: "References and evidence.",
+  sourcesText: "Published accounts used in this chapter are linked below, followed by the kinds of local material that can strengthen the archive.",
   sources: [
     { title: "Written records", description: "The record’s author, purpose and context, where known." },
     { title: "Old photographs", description: "Who shared the image, what it shows and when it may have been taken." },
@@ -97,6 +258,9 @@ const en = {
 };
 
 const bn: typeof en = {
+  sourceLinksLabel: "তথ্যসূত্র",
+  referencesTitle: "তথ্যসূত্র",
+  chronologyTitle: "তারিখযুক্ত ঘটনা ও প্রতিবেদন",
   title: "তামাইয়ের ইতিহাস",
   subtitle: "নথি, স্মৃতি ও প্রজন্মের গল্পে সংরক্ষিত একটি গ্রামের ইতিহাস।",
   eyebrow: "যত্নে ফিরে দেখা আমাদের শিকড়",
@@ -111,7 +275,7 @@ const bn: typeof en = {
   introTitle: "নথিতে লেখা।\nমানুষের মনে রাখা।",
   introLead: "টিকে থাকা নথি আর মানুষের বহন করা স্মৃতি—দুই জায়গাতেই তামাইয়ের ইতিহাসের ঠিকানা।",
   introText: "গ্রামের ইতিহাসের অনেকটাই থাকে পরিবার, প্রবীণ মানুষ, প্রতিষ্ঠান এবং মুখে মুখে বলা গল্পে। এই আর্কাইভের লক্ষ্য সেসব উপকরণ একত্র করা, উৎস লেখা, বিবরণ মিলিয়ে দেখা এবং সময়ের সঙ্গে সংরক্ষণ করা।",
-  introNote: "নিচের ঐতিহাসিক অংশগুলো ভবিষ্যতে তথ্য সংরক্ষণের একটি কাঠামো। এখানে এখনো স্থানীয় ঐতিহাসিক নথি বা ব্যক্তিগত সাক্ষ্য প্রকাশ করা হয়নি।",
+  introNote: "নিচের বিবরণে প্রকাশিত তথ্যসূত্র উল্লেখ আছে। মৌখিক ঐতিহ্য ও ভবিষ্যতের ব্যক্তিগত সাক্ষ্য আলাদাভাবে চিহ্নিত থাকবে; প্রকাশিত বিবরণ সব ঐতিহাসিক অনিশ্চয়তা দূর করে না।",
   legendTitle: "এই আর্কাইভ যেভাবে পড়বেন",
   legendNote: "লেবেলগুলো কোনো বিবরণের উৎস বা যাচাইয়ের অবস্থা বোঝায়। এগুলো এক বিষয় নয়, আর কোনো স্মৃতি নিজে থেকেই যাচাইকৃত ঐতিহাসিক তথ্য হয়ে যায় না।",
   statuses: {
@@ -122,25 +286,49 @@ const bn: typeof en = {
   },
   timelineLabel: "যে ইতিহাস এখনো গড়ে উঠছে",
   timelineTitle: "গ্রামের গল্পের\nনানা সূত্র।",
-  timelineText: "গবেষণার বিষয়গুলোর একটি প্রসারণযোগ্য রূপরেখা। এটি সাল অনুযায়ী সাজানো কালপঞ্জি নয়; বিষয়গুলোর সময়কাল পরস্পরের সঙ্গে মিলে যেতে পারে।",
-  timelineNote: "ছয়টি বিষয়ই বর্তমানে যাচাইাধীন। কোনো বিষয় এখানে থাকার অর্থ এই নয় যে একটি নির্দিষ্ট ঘটনা বা সাল প্রমাণিত হয়েছে।",
+  timelineText: "তারিখযুক্ত ঘটনা ও প্রতিবেদন, এরপর গ্রামের ইতিহাসের পরস্পর সম্পর্কিত বিষয়।",
+  timelineNote: "তাঁতশিল্পের ইতিহাসে প্রথম আলোতে প্রকাশিত স্থানীয় বিবরণ ব্যবহার করা হয়েছে। প্রথম বসতির সময় অজানা; পরিসংখ্যানগুলো সংশ্লিষ্ট প্রতিবেদনের সময়ের।",
   timeline: {
-    settlement: { title: "প্রথম বসতি ও গ্রাম গড়ে ওঠা", text: "গ্রাম কীভাবে গড়ে উঠেছিল? পারিবারিক বিবরণ, জমির নথি ও অন্যান্য স্থানীয় উপকরণ থেকে প্রজন্ম ধরে বসতি গড়ার কথা জানা যেতে পারে।", material: "যা খোঁজা হবে: বসতির বিবরণ ও প্রাপ্ত নথি।" },
-    institutions: { title: "সামাজিক প্রতিষ্ঠানগুলোর বিকাশ", text: "শিক্ষাপ্রতিষ্ঠান, উপাসনালয়, বাজার ও সবার ব্যবহার্য স্থানের মাধ্যমে গ্রামের বিকাশ বোঝা যেতে পারে। এগুলোর পৃথক ইতিহাস ও সাল এখনো যাচাই করা বাকি।", material: "যা খোঁজা হবে: প্রতিষ্ঠানের নথি ও ছবি।" },
-    weaving: { title: "তাঁত ও বস্ত্রশিল্পের পরিচয় গড়ে ওঠা", text: "তাঁতশিল্প তামাইয়ের পরিচয়ের অংশ। এর বিকাশের ধারা খুঁজতে পারিবারিক ইতিহাস, কর্মশালার উপকরণ ও স্থানীয় বিবরণ নিয়ে গবেষণা দরকার।", material: "যা খোঁজা হবে: শিল্পের স্মৃতি ও কর্মশালার নথি।" },
-    liberation: { title: "মুক্তিযুদ্ধের সময়কাল", text: "১৯৭১ সালের মুক্তিযুদ্ধের সঙ্গে সম্পর্কিত যত্নে পর্যালোচিত নথি ও স্মৃতির জন্য একটি স্থান। এই রূপরেখায় কোনো নির্দিষ্ট স্থানীয় ঘটনার দাবি করা হচ্ছে না।", material: "যা খোঁজা হবে: নথি ও প্রেক্ষাপটসহ সাক্ষ্য।" },
-    powerlooms: { title: "পাওয়ার লুম ও স্থানীয় ব্যবসার প্রসার", text: "তামাইয়ে বর্তমানে পাওয়ার লুম ও লুঙ্গির ব্যবসা রয়েছে। পৃথক ব্যবসাগুলো কখন ও কীভাবে গড়ে উঠেছে, তা অনুমানের বদলে তথ্যসূত্র থেকে জানতে হবে।", material: "যা খোঁজা হবে: ব্যবসার নথি ও প্রত্যক্ষ বিবরণ।" },
-    modern: { title: "আধুনিক তামাই", text: "দৈনন্দিন জীবন, স্থানীয় জায়গা ও সামাজিক কর্মকাণ্ডের পরিবর্তন ছবি, নথি ও বাসিন্দাদের অভিজ্ঞতার মাধ্যমে সংরক্ষণ করা যায়।", material: "যা খোঁজা হবে: সমকালীন নথি ও সবার তোলা ছবি।" },
+    "settlement": {
+      "title": "পরিচয় ও উৎপত্তি",
+      "text": "তামাই বাংলাদেশের সিরাজগঞ্জ জেলার বেলকুচি উপজেলার ভাঙ্গাবাড়ী ইউনিয়নের একটি ঐতিহ্যবাহী গ্রাম। সিরাজগঞ্জ শহর থেকে প্রায় ১৭ কিলোমিটার দক্ষিণে গ্রামটির অবস্থান।",
+      "material": "প্রথম বসতির সময় ও নামের উৎপত্তি এখনো যাচাই করা যায়নি।"
+    },
+    "weaving": {
+      "title": "তাঁতিদের গ্রাম তামাই",
+      "text": "প্রথম আলোতে প্রকাশিত স্থানীয় ইতিহাসভিত্তিক বিবরণ অনুযায়ী, তামাই গ্রামে তাঁতশিল্পের সূচনা হয়েছিল এক শতাব্দীরও বেশি আগে।\n\nপ্রথমদিকে এখানকার কারিগররা হস্তচালিত তাঁতে লুঙ্গি, শাড়ি ও গামছা তৈরি করতেন। সময়ের পরিবর্তনে উৎপাদনব্যবস্থা ও বাজারের চাহিদার সঙ্গে তাল মিলিয়ে তাঁতিরা ধীরে ধীরে লুঙ্গি উৎপাদনে বেশি মনোযোগী হন।\n\nপরবর্তীকালে হস্তচালিত তাঁতের জায়গায় যন্ত্রচালিত পাওয়ার লুমের ব্যবহার বৃদ্ধি পায়। এর ফলে তামাই একটি গুরুত্বপূর্ণ বস্ত্র উৎপাদনকেন্দ্রে পরিণত হয়।\n\nএই শিল্পের মাধ্যমে স্থানীয় তাঁতি, উদ্যোক্তা, ব্যবসায়ী ও শ্রমিকদের পাশাপাশি অন্যান্য জেলা থেকে আসা মানুষেরও কর্মসংস্থানের সুযোগ সৃষ্টি হয়েছে।",
+      "material": "প্রকাশিত স্থানীয় বিবরণ; সূচনার নির্দিষ্ট সাল প্রতিষ্ঠিত নয়।"
+    },
+    "institutions": {
+      "title": "তামাই বাজারের ইতিহাস",
+      "text": "তামাই বাজার দীর্ঘদিন ধরে তামাই ও আশপাশের এলাকার একটি গুরুত্বপূর্ণ বাণিজ্যিক কেন্দ্র হিসেবে পরিচিত।\n\n২০১৩ সালের ১৪ জুলাই দৈনিক ইত্তেফাকে প্রকাশিত একটি প্রতিবেদন অনুযায়ী, ঐতিহ্যবাহী তামাই বাজার ব্রিটিশ শাসনামলে প্রতিষ্ঠিত হয়।\n\nপ্রতিবেদনটির সময়ে বাজারটি বেলকুচি ও কামারখন্দ উপজেলার প্রায় ৩৫টি গ্রামের ৫০ হাজারের বেশি মানুষের অন্যতম প্রধান বাণিজ্যকেন্দ্র হিসেবে ব্যবহৃত হতো।\n\nএখানে রং, সুতা, তাঁতপণ্য এবং নিত্যপ্রয়োজনীয় সামগ্রীর কেনাবেচা হতো। তামাইয়ের তাঁতশিল্পের বিকাশের সঙ্গে বাজারটির বাণিজ্যিক গুরুত্ব ঘনিষ্ঠভাবে জড়িত।\n\nওই প্রতিবেদনে বাজারের জরাজীর্ণ অবকাঠামো, ক্ষতিগ্রস্ত রাস্তা এবং বৃষ্টির সময় জলাবদ্ধতার সমস্যার কথাও উল্লেখ করা হয়।\n\nউল্লেখিত জনসংখ্যা ও বাজারসংক্রান্ত তথ্য ২০১৩ সালের প্রতিবেদনভিত্তিক; এগুলো বর্তমান সময়ের পরিসংখ্যান নয়।",
+      "material": "১৪ জুলাই ২০১৩ — প্রতিবেদনের তারিখ, বাজার প্রতিষ্ঠার নয়।"
+    },
+    "liberation": {
+      "title": "মুক্তিযুদ্ধে তামাই",
+      "text": "১৯৭১ সালের ২১ আগস্ট তামাই পশ্চিমপাড়ায় মুক্তিযোদ্ধা ও পাকিস্তানি বাহিনীর যুদ্ধ হয়। বিবরণে দুজন মুক্তিযোদ্ধাসহ চারজন নিহত ও চারজন মুক্তিযোদ্ধা আহত হওয়ার কথা রয়েছে। নিচের বিশেষ অংশে নামসহ বিস্তারিত বিবরণ সংরক্ষিত আছে।",
+      "material": "২১ আগস্ট ১৯৭১ — তামাই পশ্চিমপাড়া যুদ্ধ।"
+    },
+    "powerlooms": {
+      "title": "হস্তচালিত তাঁত থেকে পাওয়ার লুম",
+      "text": "সময়ের সঙ্গে তামাইয়ের তাঁতশিল্প একটি বৃহৎ পাওয়ার লুমভিত্তিক উৎপাদন ও বাণিজ্যিক ব্যবস্থায় বিকশিত হয়েছে।\n\nপ্রথম আলোর একটি প্রতিবেদনে তামাই গ্রামে ১০ হাজারের বেশি যন্ত্রচালিত তাঁত থাকার কথা উল্লেখ করা হয়। একই প্রতিবেদনে গ্রামের প্রায় ৯৫ শতাংশ পরিবারের মানুষ কোনো না কোনোভাবে তাঁতশিল্পের সঙ্গে যুক্ত বলে জানানো হয়।\n\nএই শিল্পে অন্যান্য জেলা থেকে আগত শ্রমিকদের পাশাপাশি সুতা প্রস্তুত ও সংশ্লিষ্ট কাজে নারীদের অংশগ্রহণের কথাও প্রতিবেদনে উঠে এসেছে।\n\nতামাইয়ে উৎপাদিত লুঙ্গি বিভিন্ন বাণিজ্যিক প্রতিষ্ঠান ও ব্র্যান্ডের মাধ্যমে দেশের বিভিন্ন বাজারে পৌঁছেছে।\n\nতাঁতের সংখ্যা ও পরিবারের অংশগ্রহণসংক্রান্ত তথ্যগুলো প্রতিবেদন প্রকাশের সময়ের হিসাব; বর্তমান সময়ের যাচাইকৃত পরিসংখ্যান নয়।",
+      "material": "প্রতিবেদনের সময়ের হিসাব, বর্তমান সময়ের যাচাইকৃত গণনা নয়।"
+    },
+    "modern": {
+      "title": "সংকট ও ঘুরে দাঁড়ানোর গল্প",
+      "text": "কোভিড-১৯ মহামারির সময় তামাইয়ের তাঁতশিল্প বড় ধরনের সংকটের মুখোমুখি হয়।\n\n২০২১ সালের আগস্টে দ্য বিজনেস স্ট্যান্ডার্ডে প্রকাশিত এক প্রতিবেদনে তাঁত কারখানা বন্ধ হয়ে যাওয়া, বিক্রি কমে যাওয়া, কাঁচামালের মূল্যবৃদ্ধি এবং কারখানার মালিকদের আর্থিক চাপের বিষয়গুলো তুলে ধরা হয়।\n\nঅনেক শ্রমিক কর্মহীন হয়ে পড়েন অথবা নিয়মিত মজুরি পাননি। অন্যদিকে কিছু কারখানার মালিক ঋণ পরিশোধ ও উৎপাদন চালু রাখতে সমস্যায় পড়েন।\n\nএই সংকট দেখিয়ে দেয়, তামাইয়ের বহু পরিবারের জীবন-জীবিকা তাঁতশিল্প ও বস্ত্রবাজারের সঙ্গে কতটা গভীরভাবে জড়িত।\n\nপ্রতিবেদনটি মহামারিকালীন পরিস্থিতির বিবরণ; বর্তমান শিল্প পরিস্থিতি বা পুনরুদ্ধারের মাত্রা এর মাধ্যমে নিশ্চিত করা যায় না।",
+      "material": "আগস্ট ২০২১ — মহামারিকালীন প্রতিবেদন, বর্তমান পুনরুদ্ধারের প্রমাণ নয়।"
+    }
   },
   warLabel: "মুক্তিযুদ্ধের স্মরণে",
-  warTitle: "সাক্ষ্য রাখার একটি স্থান।\nমনে রাখার একটি দায়িত্ব।",
-  warText: "১৯৭১ সালের মুক্তিযুদ্ধের সঙ্গে যুক্ত স্মৃতি তামাই এবং বৃহত্তর বেলকুচি–সিরাজগঞ্জ এলাকার মানুষের স্মৃতির অংশ। নথি, স্থানীয় সাক্ষ্য, নাম, ছবি ও স্মৃতি যত্নে সংরক্ষণের জন্য এই অংশ রাখা হয়েছে।",
-  warNote: "স্থানীয় নাম, স্থান ও ঘটনার বিবরণ স্পষ্ট তথ্যসূত্র এবং পর্যালোচনার পরই প্রকাশ করা হবে। নিচের স্থানগুলো ভবিষ্যৎ সংগ্রহের বিষয়, এই আর্কাইভে ইতিমধ্যে থাকা বিবরণ নয়।",
+  warTitle: "মুক্তিযুদ্ধে তামাই",
+  warText: "বাংলাদেশের মহান মুক্তিযুদ্ধের স্থানীয় ইতিহাসে তামাই গ্রামের গুরুত্বপূর্ণ স্থান রয়েছে।\n\nমুক্তিযুদ্ধবিষয়ক ঐতিহাসিক বিবরণে উল্লেখ রয়েছে যে, বেলকুচি অঞ্চলে মুক্তিযুদ্ধের প্রাথমিক প্রশিক্ষণের স্থানগুলোর মধ্যে তামাই উচ্চ বিদ্যালয়ও ছিল।\n\n১৯৭১ সালের ২০ আগস্ট ইকবাল হোসেনের নেতৃত্বে ২২ জন মুক্তিযোদ্ধার একটি দল তামাই গ্রামে আসেন। স্থানীয় মুক্তিযোদ্ধা খন্দকার ফজলুল হক ভাষানীসহ গ্রামের কয়েকজন বাসিন্দা তাঁদের সহযোগিতা করেন।\n\n২১ আগস্ট তামাই পশ্চিমপাড়ায় হুড়াসাগর নদীর তীরে ঈদগাহ মাঠের কাছে পাকিস্তানি সেনারা গানবোটযোগে আসে।\n\nএ সময় মুক্তিযোদ্ধাদের সঙ্গে পাকিস্তানি বাহিনীর সম্মুখযুদ্ধ সংঘটিত হয়।\n\nএই যুদ্ধে দুজন মুক্তিযোদ্ধাসহ মোট চারজন শহীদ হন এবং চারজন মুক্তিযোদ্ধা আহত হন।\n\nশহীদ দুই মুক্তিযোদ্ধা:\n- গাজিয়ার রহমান গাজী\n- হাসানুজ্জামান লেবু\n\nনিহত দুই বেসামরিক ব্যক্তি:\n- আবু বকর সিদ্দিক\n- সুখিতন্নেছা\n\nঐতিহাসিক বিবরণ অনুযায়ী, শহীদ দুই মুক্তিযোদ্ধাকে তামাই পশ্চিমপাড়া কবরস্থানে দাফন করা হয়।\n\n২২ আগস্ট পাকিস্তানি সেনারা আবার গ্রামে প্রবেশ করে ব্যাপক লুটপাট ও অগ্নিসংযোগ চালায়।\n\nপরবর্তীকালে শহীদ দুই মুক্তিযোদ্ধার সমাধিস্থলে একটি স্মৃতিসৌধ নির্মাণ করা হয়।\n\nএকই ঐতিহাসিক সূত্রে হুড়াসাগর নদীতে একটি যাত্রীবাহী নৌকায় গুলিবর্ষণের ঘটনাও বর্ণিত হয়েছে। এতে তামাই বাজারের ফাতেমা বেগম এবং তামাইয়ের বাসিন্দা সিদ্দিকসহ নয়জন নিহত হন।",
+  warNote: "এই বিবরণ নিচের ঐতিহাসিক সূত্রের ভিত্তিতে উপস্থাপিত। সমাধিস্থলের স্মৃতিসৌধকে ওয়েবসাইটের পরিচিত খিলান স্থাপত্য হিসেবে আলাদাভাবে শনাক্ত করা হয়নি। নিচের সংগ্রহের বিষয়গুলোতে এখনো মূল উপকরণের অপেক্ষা রয়েছে।",
   warCollections: ["প্রত্যক্ষদর্শীর বিবরণ", "মুক্তিযোদ্ধাদের গল্প", "পুরোনো ছবি", "স্থানীয় স্মৃতিবিজড়িত স্থান", "নথিপত্র"],
   collectionPending: "উৎসসহ উপকরণের অপেক্ষায়",
   originLabel: "প্রজন্মের হাতে গড়া একটি জনপদ",
-  originTitle: "উৎপত্তি, বসতি\nও বদলে যাওয়া ভূদৃশ্য।",
-  originText: "একটি গ্রাম কীভাবে গড়ে ওঠে তা জানতে বসতি গড়া পরিবার, পাড়া-মহল্লার নাম এবং জমি, সড়ক, জলপথ ও সামাজিক জীবনের পরিবর্তন নিয়ে প্রশ্ন করতে হয়। তামাইয়ের ক্ষেত্রে স্থানীয় উপকরণ থেকে এসব প্রশ্নের উত্তর খুঁজতে হবে।",
+  originTitle: "পরিচয় ও উৎপত্তি",
+  originText: "তামাই বাংলাদেশের সিরাজগঞ্জ জেলার বেলকুচি উপজেলার ভাঙ্গাবাড়ী ইউনিয়নের একটি ঐতিহ্যবাহী গ্রাম। সিরাজগঞ্জ শহর থেকে প্রায় ১৭ কিলোমিটার দক্ষিণে গ্রামটির অবস্থান।\n\nতামাই বিশেষভাবে পরিচিত তার তাঁতশিল্প, দক্ষ তাঁতশ্রমিক এবং উন্নত মানের লুঙ্গি উৎপাদনের জন্য।\n\nপ্রজন্মের পর প্রজন্ম ধরে তাঁতশিল্প এখানকার মানুষের জীবিকা, অর্থনীতি ও বাণিজ্যিক পরিচয় গঠনে গুরুত্বপূর্ণ ভূমিকা পালন করেছে।\n\nতবে 'তামাই' নামের সঠিক উৎপত্তি এবং গ্রামটিতে প্রথম বসতি স্থাপনের সময় সম্পর্কে এখনো নির্ভরযোগ্য ঐতিহাসিক তথ্য নিশ্চিত করা যায়নি।",
   originThemes: ["পারিবারিক বসতির ধারা", "পাড়া-মহল্লা ও স্থানীয় এলাকা", "জমি, সড়ক ও জলপথ", "সামাজিক জীবনের পরিবর্তন"],
   nameTitle: "তামাই নামের উৎপত্তি",
   researchStatus: "কমিউনিটির গবেষণা চলছে",
@@ -161,7 +349,7 @@ const bn: typeof en = {
   voicesNote: "এখানে এখনো কোনো সাক্ষাৎকার বা ব্যক্তিগত উদ্ধৃতি দেওয়া হয়নি। ভবিষ্যতের বিবরণ অনুমতি নিয়ে প্রকাশ করা হবে।",
   sourcesLabel: "গল্পের পেছনের উপকরণ",
   sourcesTitle: "তথ্যসূত্র ও প্রমাণ।",
-  sourcesText: "উৎস দেখা গেলে ইতিহাস বুঝতে সুবিধা হয়। আর্কাইভে এই ধরনের উপকরণ সংরক্ষণের লক্ষ্য রয়েছে।",
+  sourcesText: "এই অধ্যায়ে ব্যবহৃত প্রকাশিত বিবরণের সংযোগ নিচে রয়েছে। এরপর আর্কাইভ সমৃদ্ধ করতে পারে এমন স্থানীয় উপকরণের ধরন উল্লেখ করা হয়েছে।",
   sources: [
     { title: "লিখিত নথি", description: "জানা থাকলে নথির লেখক, উদ্দেশ্য ও প্রেক্ষাপট।" },
     { title: "পুরোনো ছবি", description: "কে ছবিটি দিয়েছেন, কী দেখা যাচ্ছে এবং কখন তোলা হয়ে থাকতে পারে।" },

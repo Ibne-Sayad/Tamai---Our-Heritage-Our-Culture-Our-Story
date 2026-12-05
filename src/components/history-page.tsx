@@ -4,10 +4,24 @@ import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
 import { SectionHeading } from "./section-heading";
 import { Arrow, Icon } from "./icon";
-import { historyStatuses, historyTimeline, type HistoryStatus } from "@/content/history";
+import { historyStatuses, historyTimeline, historyReferences, historyChronology, type HistoryStatus, type HistoryReference } from "@/content/history";
 
 const chapterIds = ["history-intro", "history-timeline", "liberation-war", "origin-settlement", "history-institutions", "voices", "history-sources"];
 const statusSymbols: Record<HistoryStatus, string> = { documented: "▤", oral: "◌", memory: "◇", review: "…" };
+
+function HistoricalText({ text }: { text: string }) {
+  return <div className="history-account">{text.split("\n\n").map(block => {
+    const [heading, ...items] = block.split("\n");
+    return items.length && items.every(item => item.startsWith("- "))
+      ? <div key={block}><p>{heading}</p><ul>{items.map(item => <li key={item}>{item.slice(2)}</li>)}</ul></div>
+      : <p key={block}>{block}</p>;
+  })}</div>;
+}
+
+function SourceLinks({ sources }: { sources: readonly HistoryReference[] }) {
+  const { copy, locale } = useLanguage();
+  return <div className="history-citations"><span>{copy.history.sourceLinksLabel}: </span>{sources.map(id => <a key={id} href={historyReferences[id].href}>{historyReferences[id][locale]}</a>)}</div>;
+}
 
 function StatusLabel({ status, short = false }: { status: HistoryStatus; short?: boolean }) {
   const { copy } = useLanguage();
@@ -57,19 +71,19 @@ export function HistoryPage() {
       </section>
 
       <section className="history-timeline-section section" id="history-timeline"><div className="container history-timeline-layout">
-        <div className="history-timeline-heading"><SectionHeading eyebrow={t.timelineLabel} title={t.timelineTitle} text={t.timelineText}/><p className="history-note">{t.timelineNote}</p></div>
+        <div className="history-timeline-heading"><SectionHeading eyebrow={t.timelineLabel} title={t.timelineTitle} text={t.timelineText}/><p className="history-note">{t.timelineNote}</p><h3 className="history-dates-title">{t.chronologyTitle}</h3><ol className="history-dates">{historyChronology.map(event => <li key={event.date}><time dateTime={event.date}>{event[locale]}</time><p>{event.title[locale]}</p><SourceLinks sources={event.sources}/></li>)}</ol></div>
         <ol className="history-timeline">{historyTimeline.map((phase, i) => {
           const entry = t.timeline[phase.id];
-          return <li key={phase.id} data-status={phase.status}><span className="history-timeline-marker" aria-hidden="true">{index(i)}</span><div><StatusLabel status={phase.status}/><h3>{entry.title}</h3><p>{entry.text}</p><p className="history-material">{entry.material}</p></div></li>;
+          return <li key={phase.id} data-status={phase.status}><span className="history-timeline-marker" aria-hidden="true">{index(i)}</span><div><StatusLabel status={phase.status}/><h3>{entry.title}</h3><HistoricalText text={entry.text}/><p className="history-material">{entry.material}</p><SourceLinks sources={phase.sources}/></div></li>;
         })}</ol>
       </div></section>
 
       <section className="history-war textile-section" id="liberation-war"><div className="container">
-        <div className="history-war-heading"><div><p className="eyebrow">{t.warLabel}</p><p className="history-year">{new Intl.NumberFormat(locale, { useGrouping: false }).format(1971)}</p><StatusLabel status="review"/></div><div><h2>{t.warTitle}</h2><p>{t.warText}</p><p className="history-war-note">{t.warNote}</p></div></div>
+        <div className="history-war-heading"><div><p className="eyebrow">{t.warLabel}</p><p className="history-year">{new Intl.NumberFormat(locale, { useGrouping: false }).format(1971)}</p><StatusLabel status="documented"/></div><div><h2>{t.warTitle}</h2><HistoricalText text={t.warText}/><p className="history-war-note">{t.warNote}</p><SourceLinks sources={["battle", "belkuchi"]}/></div></div>
         <ul className="history-war-collections">{t.warCollections.map((name, i) => <li key={name}><Icon kind={[4,0,5,3,0][i]}/><h3>{name}</h3><p>{t.collectionPending}</p></li>)}</ul>
       </div></section>
 
-      <section className="container section history-origin" id="origin-settlement"><div className="history-two-col"><SectionHeading eyebrow={t.originLabel} title={t.originTitle}/><div className="history-prose"><p>{t.originText}</p><ul className="history-origin-themes">{t.originThemes.map(theme => <li key={theme}><span aria-hidden="true">＋</span>{theme}</li>)}</ul></div></div>
+      <section className="container section history-origin" id="origin-settlement"><div className="history-two-col"><SectionHeading eyebrow={t.originLabel} title={t.originTitle}/><div className="history-prose"><HistoricalText text={t.originText}/><SourceLinks sources={["battle", "weaving"]}/><ul className="history-origin-themes">{t.originThemes.map(theme => <li key={theme}><span aria-hidden="true">＋</span>{theme}</li>)}</ul></div></div>
         <aside className="history-name-note" aria-labelledby="name-origin-title"><Icon kind={0}/><div><p className="eyebrow">{t.researchStatus}</p><h3 id="name-origin-title">{t.nameTitle}</h3><p>{t.nameText}</p></div><StatusLabel status="review"/></aside>
       </section>
 
@@ -85,6 +99,7 @@ export function HistoryPage() {
 
       <section className="history-sources-section section" id="history-sources"><div className="container">
         <div className="history-sources-heading"><SectionHeading eyebrow={t.sourcesLabel} title={t.sourcesTitle} text={t.sourcesText}/><div className="history-mini-legend"><p className="eyebrow">{t.sourceLegend}</p><ul>{historyStatuses.map(status => <li key={status}><a href="#history-labels"><StatusLabel status={status} short/></a></li>)}</ul></div></div>
+        <section className="history-references" aria-labelledby="history-references-title"><h3 id="history-references-title">{t.referencesTitle}</h3><SourceLinks sources={Object.keys(historyReferences) as HistoryReference[]}/></section>
         <dl className="history-source-list">{t.sources.map((source, i) => <div key={source.title}><dt><span aria-hidden="true">{index(i)}</span>{source.title}</dt><dd>{source.description}</dd></div>)}</dl><p className="history-note">{t.sourceNote}</p>
       </div></section>
 

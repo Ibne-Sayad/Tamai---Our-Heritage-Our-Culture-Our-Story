@@ -5,6 +5,7 @@ import { Header, Footer } from "./site-shell";
 import { SectionHeading } from "./section-heading";
 import { Arrow, Icon } from "./icon";
 import { InstitutionCategoryIcon, InstitutionRecord, InstitutionStatusBadge } from "./institution-record";
+import { institutionNames } from "@/content/institutions";
 import { institutionCategoryIds, institutionStatuses } from "@/types/institution";
 
 export function InstitutionsPage() {
@@ -22,7 +23,8 @@ export function InstitutionsPage() {
       <section className="institutions-intro"><div className="container institutions-two-col"><SectionHeading eyebrow={t.introLabel} title={t.introTitle}/><div className="institutions-prose"><p>{t.introText}</p><p className="institutions-note">{t.introNote}</p></div></div></section>
 
       <section className="container section" id="institution-categories"><SectionHeading eyebrow={t.categoriesLabel} title={t.categoriesTitle} text={t.categoriesText}/>
-        <div className="institution-category-grid">{institutionCategoryIds.map((id, i) => <section className="institution-category" id={`category-${id}`} key={id} aria-labelledby={`category-title-${id}`}><div className="institution-category-heading"><InstitutionCategoryIcon category={id}/><span aria-hidden="true">{number(i)}</span></div><h3 id={`category-title-${id}`}>{t.categories[id].title}</h3><p>{t.categories[id].description}</p><div className="category-future-list"><span>{t.comingSoon}</span><p>{t.categories[id].examples}</p></div></section>)}</div>
+        <div className="institution-category-grid">{institutionCategoryIds.map((id, i) => <section className="institution-category" id={`category-${id}`} key={id} aria-labelledby={`category-title-${id}`}><div className="institution-category-heading"><InstitutionCategoryIcon category={id}/><span aria-hidden="true">{number(i)}</span></div><h3 id={`category-title-${id}`}>{t.categories[id].title}</h3><p>{t.categories[id].description}</p>{institutionNames[id] ? <ul className="institution-name-list">{institutionNames[id].map(name => <li key={name.en}>{name.href ? <a href={name.href} style={{ textDecoration: "underline", textUnderlineOffset: "4px" }}>{name[locale]}</a> : name[locale]}</li>)}</ul> : <div className="category-future-list"><span>{t.comingSoon}</span><p>{t.categories[id].examples}</p></div>}</section>)}</div>
+        <p className="institutions-note institution-expansion-note">{t.expansionNote}</p>
       </section>
 
       <section className="institution-record-section section" id="example-record"><div className="container"><div className="institutions-two-col record-section-heading"><SectionHeading eyebrow={t.recordLabel} title={t.recordTitle}/><p>{t.recordText}</p></div><InstitutionRecord/></div></section>

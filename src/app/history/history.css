@@ -1,6 +1,27 @@
 /* History uses the shared fabric palette, with quiet paper and archive details. */
 .history-page { --history-gap: 80px; }
 .history-page h3 { text-wrap: balance; }
+.history-account { font-size: 14px; line-height: 1.85; color: var(--muted); }
+.history-account > p + p,.history-account > div { margin-top: 16px; }
+.history-account ul { margin-block: 8px 18px; padding-left: 22px; }
+.history-war .history-account { margin-top: 26px; font-size: 16px; color: #d6dece; }
+.history-citations { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; font-size: 12px; line-height: 1.8; }
+.history-citations a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.history-citations a:hover { color: var(--terracotta); }
+.history-citations a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.history-war .history-citations { color: #d6dece; }
+.history-dates-title { margin-top: 32px; font-size: 27px; color: var(--green); }
+.history-dates { list-style: none; padding: 0; margin-top: 18px; }
+.history-dates li { padding-block: 18px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.8; }
+.history-dates time { color: var(--terracotta); font-weight: 600; }
+.history-dates .history-citations { margin-top: 8px; }
+.history-timeline li > div,.history-timeline-heading { min-width: 0; }
+.history-references { padding-bottom: 30px; }
+.history-references h3 { font-size: 27px; }
+.history-references .history-citations { flex-direction: column; align-items: flex-start; }
+html[lang=bn] .history-account,html[lang=bn] .history-dates { font-size: 16px; }
+html[lang=bn] .history-citations { font-size: 14px; }
+html[lang=bn] .history-war .history-account { font-size: 18px; }
 .history-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 75px; align-items: center; padding-block: 36px 70px; }
 .history-breadcrumb { display: flex; gap: 12px; font-size: 11px; color: var(--muted); margin-bottom: 46px; }
 .history-breadcrumb a { text-decoration: underline; text-underline-offset: 4px; }

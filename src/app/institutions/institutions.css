@@ -35,6 +35,10 @@
 .category-future-list { margin-top: 23px; padding: 19px 0 0 19px; border-top: 1px dashed #d4d9c8; border-left: 1px solid #d4d9c8; }
 .category-future-list > span { display: block; font-size: 11px; color: #795038; margin-bottom: 8px; }
 .category-future-list > p { font-size: 12px; color: var(--muted); }
+.institution-name-list { list-style: none; margin: 23px 0 0; padding: 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.8; color: var(--green); }
+.institution-name-list li { padding-block: 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+html[lang=bn] .institution-name-list { font-size: 17px; line-height: 1.9; }
+.institution-expansion-note { margin-top: 30px; }
 .institution-record-section { background: #efeee4; border-block: 1px solid var(--line); }
 .record-section-heading { align-items: center; margin-bottom: 38px; }.record-section-heading .section-heading { margin-bottom: 0; }.record-section-heading > p { color: var(--muted); font-size: 15px; }
 .institution-record { background: var(--paper); border: 1px solid #ccd1be; padding: 37px 42px; }

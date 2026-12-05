@@ -1,6 +1,31 @@
 import type { Locale } from "./translations";
 import type { InstitutionCategory } from "@/types/institution";
 
+export const institutionNames: Partial<Record<InstitutionCategory, (Record<Locale, string> & { href?: string })[]>> = {
+  education: [
+    { en: "Tamai Multilateral High School", bn: "তামাই বহুমুখী উচ্চ বিদ্যালয়" },
+    { en: "Tamai Girls High School", bn: "তামাই বালিকা উচ্চ বিদ্যালয়" },
+    { en: "Pravakar Vidyaniketan", bn: "প্রভাকর বিদ্যানিকেতন" },
+    { en: "Tamai Bazar Government Primary School", bn: "তামাই বাজার সরকারি প্রাথমিক বিদ্যালয়" },
+    { en: "Tamai Abu Zafar Government Primary School", bn: "তামাই আবু জাফর সরকারি প্রাথমিক বিদ্যালয়" },
+    { en: "Tamai Jukta Government Primary School", bn: "তামাই যুক্ত সরকারি প্রাথমিক বিদ্যালয়" },
+    { en: "Tamai Poshchim Para Primary School", bn: "তামাই পশ্চিমপাড়া সরকারি প্রাথমিক বিদ্যালয়" },
+    { en: "Tamai Khandakar Para Primary School", bn: "তামাই খন্দকারপাড়া সরকারি প্রাথমিক বিদ্যালয়" },
+    { en: "Sunflower Academy, Tamai", bn: "সানফ্লাওয়ার একাডেমি, তামাই" },
+    { en: "Holytouch Ideal School", bn: "হলি টাচ আইডিয়াল স্কুল" },
+  ],
+  religion: [
+    { en: "Tamai Islamia Fazil Madrasha", bn: "তামাই ইসলামিয়া ফাজিল মাদ্রাসা" },
+    { en: "Al Jamiatul Ahliyatul Aminia Tamai", bn: "আল জামিয়াতুল আহলিয়াতুল আমিনিয়া তামাই (কবরস্থান)" },
+  ],
+  commerce: [
+    { en: "Tamai Bazar", bn: "তামাই বাজার" },
+  ],
+  culture: [
+    { en: "Tamai Agrani Sangsad", bn: "তামাই অগ্রণী সংসদ", href: "https://www.facebook.com/groups/agrani.sangsad" },
+  ],
+};
+
 const en = {
   title: "Institutions of Tamai",
   subtitle: "The places that educate, serve, connect and shape our community.",
@@ -17,6 +42,7 @@ const en = {
   categoriesLabel: "EXPLORE BY PURPOSE",
   categoriesTitle: "At the heart of village life.",
   categoriesText: "Six collection areas, ready for the names, records and stories our community can help preserve.",
+  expansionNote: "This directory is being expanded and is not a complete census. Corrections and additional institution names are welcome.",
   categories: {
     education: { title: "Educational Institutions", description: "Places of learning, with space for their educational role, records and history.", examples: "Future listings: schools, madrasas and other educational institutions." },
     religion: { title: "Religious Institutions", description: "Places of worship and religious life, documented with their communities and sources.", examples: "Future listings: mosques and other religious institutions." },
@@ -66,12 +92,12 @@ const en = {
   contributeNote: "Submissions are not open yet. Keep source details and permission to share with your material.",
   directoryLabel: "THE FUTURE DIRECTORY",
   directoryTitle: "A growing guide to our community.",
-  directoryText: "A preview of how verified institution listings will be organized.",
+  directoryText: "Institution names are listed by category above. Detailed records will be added as sources are reviewed.",
   directoryNotice: "Directory preview only. Search and category filtering are not available yet.",
   searchLabel: "Search institutions", searchPlaceholder: "Search will be available later",
   filterLabel: "Category", allCategories: "All categories", countLabel: "Institution count", countPending: "Count pending",
   listingLabel: "Institution listings", emptyTitle: "The directory begins with our community.",
-  emptyText: "Verified institution names and records will appear here after contributions and review. The example above is not included as a directory entry.",
+  emptyText: "The names above are a starting point. Detailed records will appear here after contributions and source review. The example record is not a directory entry.",
   sampleLink: "See the example record",
 };
 
@@ -91,6 +117,7 @@ const bn: typeof en = {
   categoriesLabel: "কাজের ধরন অনুযায়ী দেখুন",
   categoriesTitle: "গ্রামীণ জীবনের কেন্দ্রবিন্দু।",
   categoriesText: "ছয়টি সংগ্রহের ক্ষেত্র—সবার সহায়তায় নাম, নথি ও গল্প সংরক্ষণের জন্য প্রস্তুত।",
+  expansionNote: "এই তালিকা সম্প্রসারণ করা হচ্ছে; এটি সব প্রতিষ্ঠানের পূর্ণাঙ্গ তালিকা নয়। সংশোধন ও নতুন প্রতিষ্ঠানের নাম জানানোর আহ্বান রইল।",
   categories: {
     education: { title: "শিক্ষা প্রতিষ্ঠান", description: "শিক্ষার স্থান, যেখানে তাদের শিক্ষামূলক ভূমিকা, নথি ও ইতিহাস সংরক্ষণের সুযোগ থাকবে।", examples: "ভবিষ্যৎ তালিকা: বিদ্যালয়, মাদ্রাসা ও অন্যান্য শিক্ষা প্রতিষ্ঠান।" },
     religion: { title: "ধর্মীয় প্রতিষ্ঠান", description: "মানুষ ও তথ্যসূত্রসহ উপাসনা এবং ধর্মীয় জীবনের প্রতিষ্ঠানগুলোর পরিচিতি।", examples: "ভবিষ্যৎ তালিকা: মসজিদ ও অন্যান্য ধর্মীয় প্রতিষ্ঠান।" },
@@ -140,12 +167,12 @@ const bn: typeof en = {
   contributeNote: "অবদান জমা দেওয়া এখনো চালু হয়নি। উপকরণের সঙ্গে উৎসের তথ্য ও শেয়ার করার অনুমতি রাখুন।",
   directoryLabel: "ভবিষ্যতের প্রতিষ্ঠান তালিকা",
   directoryTitle: "আমাদের কমিউনিটির পরিচিতি।",
-  directoryText: "যাচাইকৃত প্রতিষ্ঠানের বিবরণ যেভাবে সাজানো হবে, তার প্রাথমিক চিত্র।",
+  directoryText: "ওপরে ধরন অনুযায়ী প্রতিষ্ঠানের নাম রয়েছে। উৎস পর্যালোচনার মাধ্যমে বিস্তারিত বিবরণ যুক্ত হবে।",
   directoryNotice: "এটি শুধু তালিকার প্রাথমিক চিত্র। অনুসন্ধান ও ধরন অনুযায়ী বাছাই এখনো চালু হয়নি।",
   searchLabel: "প্রতিষ্ঠান খুঁজুন", searchPlaceholder: "অনুসন্ধান পরে চালু হবে",
   filterLabel: "ধরন", allCategories: "সব ধরনের প্রতিষ্ঠান", countLabel: "প্রতিষ্ঠানের সংখ্যা", countPending: "সংখ্যা নির্ধারণ বাকি",
   listingLabel: "প্রতিষ্ঠানের তালিকা", emptyTitle: "সবার অংশগ্রহণেই তালিকার শুরু।",
-  emptyText: "অবদান সংগ্রহ ও পর্যালোচনার পর যাচাইকৃত প্রতিষ্ঠানের নাম ও বিবরণ এখানে আসবে। ওপরের উদাহরণটি তালিকার কোনো প্রতিষ্ঠান হিসেবে গণনা করা হয়নি।",
+  emptyText: "ওপরের নামগুলো তালিকার সূচনা। অবদান ও উৎস পর্যালোচনার পর বিস্তারিত বিবরণ এখানে আসবে। নমুনা বিবরণটি তালিকার কোনো প্রতিষ্ঠান নয়।",
   sampleLink: "বিবরণের উদাহরণ দেখুন",
 };
 export const institutionTranslations = { en, bn } satisfies Record<Locale, typeof en>;

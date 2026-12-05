@@ -1,10 +1,99 @@
-# Supabase setup — Phase 2
+# Supabase foundation and setup
 
-The repository contains the integration and migration. No hosted Supabase project has been created, modified or deployed by this implementation.
+## Historical hosted verification: 2026-11-14
 
-## 1. Configuration after review
+This section records an earlier audit, not the current hosted state. The owner subsequently reported successful application of `202612050001_reconcile_profile_details.sql` and `202612050002_public_avatar_privacy.sql`, with avatar secrets configured. Do not rerun migration 002 unchanged. See [AVATAR-PRIVACY.md](AVATAR-PRIVACY.md) for the current avatar setup. These reports do not replace fresh hosted verification.
 
-Create or select a Supabase Free project when you are ready. Copy `.env.example` to the ignored `.env.local` and fill in:
+Read-only checks used the existing public publishable key through the Supabase JavaScript client. No hosted data, schema or storage configuration was changed.
+
+- The ignored local environment contains a configured hosted URL and public publishable key accepted by the existing config helper. Connectivity succeeds: the expected paras columns and both public RPCs (community_members and published_contributions) return HTTP 200 with a zero-row limit. No member records were fetched.
+- All five application tables are present. Private-table reads using the public key are denied with PostgreSQL 42501, as expected. API presence does not prove full migration equivalence.
+- **Proven mismatch:** profiles.profession and profiles.current_address both return PostgreSQL 42703 (column does not exist). Migration 202609140002_profile_details.sql is incomplete or absent on this project.
+- Storage bucket listing returns no visible buckets with the public key. This cannot establish whether buckets exist or have the correct private/MIME/size configuration; use the privileged metadata checks below.
+- NEXT_PUBLIC_SITE_URL is absent locally; configure the intended origin before deployment. Hosted Auth/email settings and deployment state were not inspected.
+- Git confirms .env.local is ignored, untracked and absent from available repository history. No credential values were printed. Unrelated files were not scanned for historical secrets.
+
+### Required manual foundation checks
+
+In the configured project's **Supabase Dashboard > SQL Editor**, run these read-only metadata queries and compare the output with both migration files. These queries read no member content. Do not rerun migration 001 against existing tables.
+
+~~~sql
+-- Expect five tables, all with RLS enabled.
+select c.relname, c.relrowsecurity
+from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relkind='r' and c.relname in
+ ('paras','profiles','contributions','contribution_media','review_events')
+order by c.relname;
+
+-- Compare columns/defaults and constraints with both migrations.
+select table_name,column_name,data_type,is_nullable,column_default
+from information_schema.columns where table_schema='public' and table_name in
+ ('paras','profiles','contributions','contribution_media','review_events')
+order by table_name,ordinal_position;
+select conrelid::regclass,conname,pg_get_constraintdef(oid)
+from pg_constraint where conrelid in ('public.paras'::regclass,'public.profiles'::regclass,
+ 'public.contributions'::regclass,'public.contribution_media'::regclass,'public.review_events'::regclass);
+
+-- Compare all eleven function definitions and the signup trigger.
+select n.nspname,p.proname,pg_get_functiondef(p.oid)
+from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+where (n.nspname='public' and p.proname in ('save_profile','save_contribution',
+ 'register_media','remove_media','review_contribution','community_members','published_contributions'))
+ or (n.nspname='private' and p.proname in
+ ('is_reviewer','handle_new_user','can_read_object','can_write_object'));
+select tgname,pg_get_triggerdef(oid) from pg_trigger
+where tgrelid='auth.users'::regclass and tgname='on_auth_user_created';
+
+-- Expect three rows with matches_expected=true.
+with expected(id,max_bytes,mime_types) as (values
+ ('avatars',2097152::bigint,array['image/jpeg','image/png','image/webp']::text[]),
+ ('contribution-images',5242880::bigint,array['image/jpeg','image/png','image/webp']::text[]),
+ ('contribution-documents',10485760::bigint,array['application/pdf']::text[])
+)
+select e.id,b.public,b.file_size_limit,b.allowed_mime_types,
+ coalesce(b.id is not null and b.name=e.id and b.public=false
+ and b.file_size_limit=e.max_bytes and b.allowed_mime_types @> e.mime_types
+ and b.allowed_mime_types <@ e.mime_types,false) as matches_expected
+from expected e left join storage.buckets b on b.id=e.id;
+
+-- Compare application and tamai_storage_* policies with migration 001.
+select schemaname,tablename,policyname,roles,cmd,qual,with_check from pg_policies
+where (schemaname='public' and tablename in
+ ('paras','profiles','contributions','contribution_media','review_events'))
+ or (schemaname='storage' and tablename='objects' and policyname like 'tamai_storage_%');
+
+-- Compare application indexes and grants with migration 001.
+select tablename,indexname,indexdef from pg_indexes where schemaname='public'
+ and tablename in ('paras','profiles','contributions','contribution_media','review_events');
+select table_name,grantee,privilege_type from information_schema.table_privileges
+where table_schema='public' and table_name in
+ ('paras','profiles','contributions','contribution_media','review_events')
+ and grantee in ('anon','authenticated','PUBLIC');
+select n.nspname,p.proname,p.proacl from pg_proc p
+join pg_namespace n on n.oid=p.pronamespace
+where (n.nspname='public' and p.proname in ('save_profile','save_contribution',
+ 'register_media','remove_media','review_contribution','community_members','published_contributions'))
+ or (n.nspname='private' and p.proname in
+ ('is_reviewer','handle_new_user','can_read_object','can_write_object'));
+
+-- Tracking may be absent when SQL Editor was used to apply migrations.
+select to_regclass('supabase_migrations.schema_migrations') as migration_history_table;
+~~~
+
+If the history table exists, run:
+~~~sql
+select version,name from supabase_migrations.schema_migrations
+where version in ('202609140001','202609140002') order by version;
+~~~
+History entries alone do not prove current schema equivalence.
+
+The original advice to rerun migration 002 is superseded. On an existing hosted project, compare metadata with the ordered corrective migrations and reconcile only confirmed drift. The owner reports both corrective migrations above are already applied; this release adds no SQL migration. Never rerun applied migrations blindly.
+
+If a bucket reports matches_expected=false, record its actual settings and correct only that proven mismatch in a reviewed follow-up. No schema or bucket change was performed by this phase.
+
+## 1. Local configuration
+
+This workstation is already configured; do not overwrite its `.env.local`. For a fresh workstation only, select the intended Supabase Free project, copy `.env.example` to the ignored `.env.local` and fill in:
 
 ```text
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -17,6 +106,8 @@ Use the project's actual URL and public publishable key. Never use a secret or s
 Set the site URL to the real Vercel origin before deployment. Restart the dev server or rebuild after changing public environment variables. Missing configuration intentionally shows a bilingual setup state, without making fake requests or claiming anything was saved.
 
 ## 2. Apply the schema
+
+For the current project, follow the hosted-state checks above first. The initial tables exist and migration 002 has a proven mismatch. The full setup sequence below is for a new, empty project.
 
 Review `migrations/202609140001_community.sql`. Run the full migration once in the Supabase SQL Editor against a new project, or apply it with the Supabase CLI migration workflow. It is transactional and is not intended to be rerun as a collection of individual statements.
 
@@ -32,7 +123,7 @@ It creates:
 | contribution_media | Registered private image/PDF references |
 | review_events | Append-only review decisions and reviewer identity |
 
-An Auth trigger creates a profile on signup. Role is always `user`, irrespective of signup metadata. Profiles collect no email, phone or exact address; Auth manages email separately.
+An Auth trigger creates a profile on signup. Role is always `user`, irrespective of signup metadata. After migration 002, profiles store profession and a private current address, excluded from the public directory. Auth manages email separately; profiles have no email or phone column.
 
 Register a new user after migration. Existing Auth users from an older project are not automatically backfilled by this initial migration; review and backfill them separately before enabling this app.
 
@@ -68,7 +159,7 @@ Reset password:
 
 This follows Supabase's [server-side email template approach](https://supabase.com/docs/guides/getting-started/tutorials/with-nextjs). The separate `/auth/callback` route also supports the PKCE code exchange. Invalid/expired links return to a bilingual sign-in message. Redirect destinations are restricted to known account routes.
 
-Supabase's default mail sender is restricted to project-team addresses and has restrictive sending limits. Public registration therefore needs a suitable sender configuration within your free-service requirement; no SMTP provider or paid service has been installed or configured here. Review [Supabase's SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp) before opening registration to the community.
+Supabase's default mail sender is restricted to project-team addresses and has restrictive sending limits. Public registration therefore needs a suitable sender configuration within your free-service requirement. Hosted SMTP configuration was not inspected in this phase; do not assume it is absent or ready. Review [Supabase's SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp) before opening registration to the community.
 
 ## 4. Assign the initial administrator
 
@@ -145,9 +236,9 @@ Do not use the old `out/` export: authentication callbacks and protected pages n
 
 Automated local tests execute the migration in an embedded PostgreSQL engine, with minimal Auth/Storage schema stubs. They exercise role escalation, owner isolation, public opt-in/out, draft privacy, review transitions, attachment rights, file-access policies and published-field projections. Separate mocked server-helper tests check guest/user/staff guards and redirect safety. These tests do not simulate Supabase email delivery, JWT infrastructure or real file transfers.
 
-Browser checks cover all public/new routes without credentials, English/Bangla, four widths, setup states, privacy defaults, registration field behavior, account navigation, and image/file validation. Production build and TypeScript checks pass.
+Earlier implementation checks reported browser coverage of public/new routes, bilingual setup states and file validation, plus passing TypeScript/build checks. These historical results do not establish hosted readiness. This foundation phase changed documentation only, so no new TypeScript/build run was required.
 
-After configuring a test project, manually verify:
+After resolving the foundation checks above, subsequent phases must verify:
 
 1. Signup and confirmation email, duplicate email handling, sign-in, sign-out and session refresh.
 2. Password reset from its email, including expired links.
@@ -158,4 +249,4 @@ After configuring a test project, manually verify:
 7. A separate moderator requests changes, reviews a resubmission, approves and publishes.
 8. Anonymous archive access reveals only published content and public fields.
 
-No production project has been configured, no migration applied to a hosted database, and no deployment performed.
+The earlier audit found missing profile columns; that finding is historical. Subsequent owner-reported profile and avatar corrections are recorded at the top of this document. The current release checks do not independently verify hosted schema, email delivery or authenticated end-to-end workflows.
