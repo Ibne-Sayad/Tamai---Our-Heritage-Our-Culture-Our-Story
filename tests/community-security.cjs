@@ -123,6 +123,13 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await as('authenticated',A);
  const draft=(await db.query('select * from public.save_contribution(null,$1,false)',[JSON.stringify(payload)])).rows[0];assert.equal(draft.status,'draft');
  const id=draft.id;
+ // Partial drafts persist without submission requirements and reopen through owner RLS.
+ const partial={...payload,title:'',description:'',source_information:'',good_faith:false};
+ await db.query('select public.save_contribution($1,$2,false)',[id,JSON.stringify(partial)]);
+ const reopened=(await db.query('select * from public.contributions where id=$1',[id])).rows[0];
+ assert.equal(reopened.title,'');assert.equal(reopened.status,'draft');
+ await deny('select public.save_contribution($1,$2,true)',[id,JSON.stringify(partial)]);
+ await db.query('select public.save_contribution($1,$2,false)',[id,JSON.stringify(payload)]);
  await deny('select public.review_contribution($1,$2,$3)',[id,'published','']);
  await as('authenticated',B);
  assert.equal((await db.query('select * from public.contributions')).rows.length,0);
@@ -133,8 +140,22 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  const path=A+'/'+id+'/sample.webp';
  await db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['contribution-images',path]);
  const media=(await db.query('select * from public.register_media($1,$2,$3,$4)',[id,'contribution-images',path,'sample.webp'])).rows[0];
+ // PDFs share the editable-state/ownership rules and the seven-attachment cap.
+ const extras=[];
+ for(let i=0;i<7;i++){
+  const pdfPath=A+'/'+id+'/document-'+i+'.pdf';
+  await db.query('insert into storage.objects(bucket_id,name) values($1,$2)',['contribution-documents',pdfPath]);
+  if(i===6)await deny('select public.register_media($1,$2,$3,$4)',[id,'contribution-documents',pdfPath,'document.pdf']);
+  else extras.push((await db.query('select * from public.register_media($1,$2,$3,$4)',[id,'contribution-documents',pdfPath,'document.pdf'])).rows[0]);
+ }
+ assert.equal((await db.query('select * from public.contribution_media where contribution_id=$1',[id])).rows.length,7);
+ for(const extra of extras)await db.query('select public.remove_media($1)',[extra.id]);
+ await db.query("delete from storage.objects where bucket_id='contribution-documents'");
  await deny('select public.save_contribution($1,$2,true)',[id,JSON.stringify({...payload,rights_confirmed:false})]);
  await db.query('select public.save_contribution($1,$2,true)',[id,JSON.stringify(payload)]);
+ assert.equal((await db.query('select status from public.contributions where user_id=$1 and id=$2',[A,id])).rows[0].status,'submitted','Owner dashboard query sees submission status');
+ await deny('insert into storage.objects(bucket_id,name) values($1,$2)',['contribution-documents',A+'/'+id+'/late.pdf']);
+ await deny('select public.remove_media($1)',[media.id]);
  await deny('select public.save_contribution($1,$2,false)',[id,JSON.stringify(payload)]);
  await as('anon');assert.equal((await db.query('select * from public.published_contributions()')).rows.length,0);assert.equal((await db.query('select * from storage.objects')).rows.length,0);
  await as('authenticated',M);
