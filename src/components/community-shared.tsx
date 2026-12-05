@@ -15,3 +15,25 @@ export function PrivateMedia({bucket,path,label,image=false}:{bucket:string;path
  if(!url)return <span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
  return image?<img className="community-image" src={url} alt={label} loading="lazy"/>:<a href={url} target="_blank" rel="noopener noreferrer" className="text-link">{label} ↗</a>;
 }
+
+// Fetch only opaque same-origin references. Blob URLs never disclose Storage URLs.
+export function PublicAvatar({src,label}:{src:string;label:string}){
+ const[url,setUrl]=useState("");const[failed,setFailed]=useState(false);const{copy}=useLanguage();
+ useEffect(()=>{
+  let active=true;let objectUrl="";const controller=new AbortController();
+  setUrl("");setFailed(false);
+  async function refresh(){
+   try{
+    if(!/^\/api\/community\/avatars\/[0-9a-f]{32}$/.test(src))throw new Error();
+    const response=await fetch(src,{cache:"no-store",signal:controller.signal,redirect:"error"});
+    if(!response.ok)throw new Error();
+    const blob=await response.blob();
+    if(!["image/jpeg","image/png","image/webp"].includes(blob.type)||blob.size>2*1024*1024)throw new Error();
+    if(active){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);setFailed(false);}
+   }catch{if(active){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl="";setUrl("");setFailed(true);}}
+  }
+  void refresh();const timer=setInterval(()=>void refresh(),45000);
+  return()=>{active=false;controller.abort();clearInterval(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);};
+ },[src]);
+ return url?<img className="community-image" src={url} alt={label} loading="lazy"/>:<span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
+}

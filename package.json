@@ -7,13 +7,14 @@
                     "build":  "next build",
                     "typecheck":  "tsc --noEmit",
                     "start":  "next start",
-                    "test:security":  "node tests/community-security.cjs",
-                    "test:guards":  "node tests/community-guards.cjs"
+                    "test:security":  "node tests/community-security.cjs && node tests/avatar-privacy.cjs",
+                    "test:guards":  "node tests/community-guards.cjs",
+                    "test:fonts":  "node tests/font-build.cjs"
                 },
     "dependencies":  {
                          "@supabase/ssr":  "^0.12.7",
                          "@supabase/supabase-js":  "^2.116.0",
-                         "next":  "latest",
+                         "next":  "16.4.6",
                          "react":  "latest",
                          "react-dom":  "latest"
                      },

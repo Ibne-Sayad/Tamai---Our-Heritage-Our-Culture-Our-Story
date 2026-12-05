@@ -5,6 +5,7 @@ export type Database = { public:{
  Tables:{profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
+ resolve_community_avatar:{Args:{p_member_key:string};Returns:string|null};
  save_profile:{Args:{p_data:Json};Returns:Profile[]};
  save_contribution:{Args:{p_id:string|null;p_data:Json;p_submit:boolean};Returns:Contribution[]};
  review_contribution:{Args:{p_id:string;p_status:string;p_notes:string};Returns:Contribution[]};

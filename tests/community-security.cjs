@@ -1,5 +1,6 @@
 const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const assert=require('node:assert/strict');
 (async()=>{
+ for(const profileSetup of ['fresh','manual_columns']){
  const db=new PGlite();
  await db.exec(`create role anon;create role authenticated;create schema auth;create schema storage;
  create table auth.users(id uuid primary key,raw_user_meta_data jsonb default '{}');
@@ -11,26 +12,114 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1] $$;
  create function storage.extension(name text) returns text language sql immutable as $$ select reverse(split_part(reverse(name),'.',1)) $$;`);
  await db.exec(fs.readFileSync('supabase/migrations/202609140001_community.sql','utf8'));
- await db.exec(fs.readFileSync('supabase/migrations/202609140002_profile_details.sql','utf8'));
+ const detailsSql=fs.readFileSync('supabase/migrations/202609140002_profile_details.sql','utf8');
+ const reconciliationSql=fs.readFileSync('supabase/migrations/202612050001_reconcile_profile_details.sql','utf8');
+ if(profileSetup==='fresh')await db.exec(detailsSql);
+ else await db.exec(detailsSql.slice(0,detailsSql.indexOf('create or replace function'))+'commit;');
+ const securitySnapshot=async()=>JSON.stringify((await db.query(`select oid::regprocedure::text as signature,proowner,proacl from pg_proc where oid in ('private.handle_new_user()'::regprocedure,'public.save_profile(jsonb)'::regprocedure) order by oid`)).rows);
+ const securityBefore=await securitySnapshot();
+ const privacySnapshot=async()=>JSON.stringify((await db.query(`select relrowsecurity,relacl,(select jsonb_agg(to_jsonb(p)) from pg_policies p where schemaname='public' and tablename='profiles') as policies,pg_get_functiondef('public.community_members(text,text,text,text,text,integer)'::regprocedure) as directory from pg_class where oid='public.profiles'::regclass`)).rows);
+ const privacyBefore=await privacySnapshot();
+ if(profileSetup==='manual_columns')await db.exec(`insert into auth.users(id,raw_user_meta_data) values('44444444-4444-4444-8444-444444444444','{"full_name":"Existing test profile"}');`);
+ await db.exec(reconciliationSql);
+ assert.equal(await securitySnapshot(),securityBefore,'Function owners/grants must be preserved');
+ assert.equal(await privacySnapshot(),privacyBefore,'RLS, table grants and public projection must be preserved');
+ if(profileSetup==='manual_columns'){
+  const existing=(await db.query(`select full_name,profession,current_address from public.profiles where id='44444444-4444-4444-8444-444444444444'`)).rows[0];
+  assert.deepEqual(existing,{full_name:'Existing test profile',profession:'',current_address:''});
+  await db.exec(`delete from auth.users where id='44444444-4444-4444-8444-444444444444';`);
+ }
+ await db.exec(fs.readFileSync('supabase/verify-profile-details.sql','utf8'));
+ if(profileSetup==='manual_columns'){
+  const supported=await db.query(`select pg_get_functiondef('public.save_profile(jsonb)'::regprocedure) as definition`);
+  await db.exec(supported.rows[0].definition.replace('if auth.uid() is null','if auth.uid() is null or false'));
+  await assert.rejects(()=>db.exec(reconciliationSql),/Unverified body/);
+  await db.exec('rollback;');
+  await db.exec(supported.rows[0].definition);
+  await db.exec('alter table public.profiles drop constraint profiles_current_address_check;');
+  await assert.rejects(()=>db.exec(reconciliationSql),/lacks expected validated length constraint/);
+  await db.exec('rollback;');
+  await db.exec('alter table public.profiles add constraint profiles_current_address_check check(length(current_address)<=500);');
+  await db.exec(reconciliationSql);
+  await db.exec('grant execute on function private.handle_new_user() to anon;');
+  await assert.rejects(()=>db.exec(reconciliationSql),/Unexpected execution permissions/);
+  await db.exec('rollback;');
+  await db.exec('revoke execute on function private.handle_new_user() from anon;');
+ }
+
+ const avatarSql=fs.readFileSync('supabase/migrations/202612050002_public_avatar_privacy.sql','utf8');
+ const storageOriginal=(await db.query(`select pg_get_functiondef('private.can_read_object(text,text)'::regprocedure) as definition`)).rows[0].definition;
+ await db.exec(storageOriginal.replace("bucket='avatars'","bucket in ('avatars')"));
+ await assert.rejects(()=>db.exec(avatarSql),/Unexpected directory\/storage function body/);
+ await db.exec('rollback;');await db.exec(storageOriginal);
+ const avatarSecuritySnapshot=async()=>JSON.stringify((await db.query(`select oid::regprocedure::text as signature,proowner,proacl from pg_proc where oid in ('private.can_read_object(text,text)'::regprocedure,'public.community_members(text,text,text,text,text,integer)'::regprocedure) order by oid`)).rows);
+ const avatarSecurityBefore=await avatarSecuritySnapshot();
+ const profilePoliciesBefore=JSON.stringify((await db.query("select * from pg_policies where schemaname='public' and tablename='profiles'")).rows);
+ await db.exec(avatarSql);
+ assert.equal(await avatarSecuritySnapshot(),avatarSecurityBefore,'Existing avatar function owners/grants must be preserved');
+ assert.equal(JSON.stringify((await db.query("select * from pg_policies where schemaname='public' and tablename='profiles'")).rows),profilePoliciesBefore);
+ assert.equal((await db.query("select public.resolve_community_avatar(repeat('a',32)) as path")).rows[0].path,null,'Missing proxy configuration fails closed');
+ const proxyToken='test-only-avatar-proxy-secret-at-least-32-characters';
+ await db.query("insert into private.avatar_proxy_config(secret_hash) values(encode(sha256(convert_to($1,'UTF8')),'hex'))",[proxyToken]);
+ const proxyHeaders=async(token=proxyToken)=>db.query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-tamai-avatar-proxy':token})]);
  const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',M='33333333-3333-4333-8333-333333333333';
  await db.query("insert into auth.users(id,raw_user_meta_data) values($1,$2),($3,$4),($5,$6)",[A,JSON.stringify({full_name:'Test A',profession:'Teacher',current_address:'Private test address',role:'admin'}),B,JSON.stringify({full_name:'Test B',relationship_to_tamai:'family'}),M,JSON.stringify({full_name:'Test Moderator',relationship_to_tamai:'connected'})]);
  assert.equal((await db.query('select role from public.profiles where id=$1',[A])).rows[0].role,'user');
  assert.equal((await db.query('select profession,current_address from public.profiles where id=$1',[A])).rows[0].current_address,'Private test address');
  assert.equal((await db.query('select profession from public.profiles where id=$1',[A])).rows[0].profession,'Teacher');
  await db.query("update public.profiles set role='moderator' where id=$1",[M]);
- async function as(role,id=''){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role '+role);}
+ async function as(role,id=''){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.query("select set_config('request.headers','{}',false)");await db.exec('set role '+role);}
  async function deny(sql,params=[]){let rejected=false;try{await db.query(sql,params);}catch{rejected=true;}assert(rejected,'Expected denial: '+sql);}
  const payload={contribution_type:'history',title:'Test title',description:'Test content',source_information:'Test source',additional_notes:'PRIVATE NOTE',good_faith:true,rights_confirmed:true};
  await as('authenticated',A);
  assert.equal((await db.query('select * from public.profiles')).rows.length,1);
  await deny("update public.profiles set role='admin' where id=$1",[A]);
- const profile={full_name:'Test A',profession:'Weaver',current_address:'Updated private address',para:'other',para_other:'',public_profile:true};
+ const avatarPath=A+'/11111111-aaaa-4111-8111-111111111111.webp';
+ const replacementPath=A+'/22222222-aaaa-4111-8111-111111111111.webp';
+ const unusedPath=A+'/33333333-aaaa-4111-8111-111111111111.webp';
+ for(const name of [avatarPath,replacementPath,unusedPath])await db.query("insert into storage.objects(bucket_id,name) values('avatars',$1)",[name]);
+ const profile={avatar_url:avatarPath,full_name:'Test A',profession:'Weaver',current_address:'Updated private address',para:'other',para_other:'',public_profile:true};
  await db.query('select public.save_profile($1)',[JSON.stringify(profile)]);
  const savedProfile=(await db.query('select * from public.profiles where id=$1',[A])).rows[0];assert.equal(savedProfile.profession,'Weaver');assert.equal(savedProfile.current_address,'Updated private address');
  await deny('select public.save_profile($1)',[JSON.stringify({...profile,current_address:'x'.repeat(501)})]);
  await as('anon');
  await deny('select * from public.profiles');
  let members=(await db.query('select * from public.community_members()')).rows;assert.equal(members.length,1);assert.equal(members[0].full_name,'Test A');for(const key of ['email','role','id','phone','additional_notes','current_address'])assert(!(key in members[0]));
+ const memberKey=members[0].member_key;
+ assert.equal(members[0].avatar_url,'/api/community/avatars/'+memberKey);
+ assert(!JSON.stringify(members).includes(A),'Directory must not expose owner UUIDs');
+ assert(!JSON.stringify(members).includes(avatarPath),'Directory must not expose original paths');
+ await deny('select * from private.avatar_proxy_config');
+ await deny('select private.avatar_proxy_authorized()');
+ const resolve=async()=>((await db.query('select public.resolve_community_avatar($1) as path',[memberKey])).rows[0].path);
+ assert.equal(await resolve(),null,'Public key alone cannot resolve paths');
+ assert.equal((await db.query("select * from storage.objects where bucket_id='avatars'")).rows.length,0,'Anonymous listing must not leak avatar paths');
+ await proxyHeaders('wrong');assert.equal(await resolve(),null);
+ await proxyHeaders();assert.equal(await resolve(),avatarPath);
+ assert.deepEqual((await db.query("select name from storage.objects where bucket_id='avatars'")).rows.map(r=>r.name),[avatarPath],'Proxy reads only current opted-in avatars');
+ assert.equal((await db.query("select public.resolve_community_avatar('../bad') as path")).rows[0].path,null);
+ await as('authenticated',B);
+ const privateAvatar=B+'/44444444-aaaa-4444-8444-444444444444.webp';
+ await db.query("insert into storage.objects(bucket_id,name) values('avatars',$1)",[privateAvatar]);
+ await db.query('select public.save_profile($1)',[JSON.stringify({full_name:'Test B',avatar_url:privateAvatar,public_profile:false})]);
+ await as('anon');await proxyHeaders();
+ assert.equal((await db.query('select public.resolve_community_avatar(md5($1)) as path',[B])).rows[0].path,null,'Private profiles cannot be resolved');
+ assert.equal((await db.query("select * from storage.objects where name=$1",[privateAvatar])).rows.length,0);
+ await as('authenticated',A);
+ await db.query('select public.save_profile($1)',[JSON.stringify({...profile,public_profile:false})]);
+ assert.equal((await db.query("select * from storage.objects where name=$1",[avatarPath])).rows.length,1,'Owner preview remains available');
+ await as('anon');await proxyHeaders();assert.equal(await resolve(),null,'Opt-out revokes proxy discovery');
+ assert.equal((await db.query("select * from storage.objects where name=$1",[avatarPath])).rows.length,0,'Opt-out revokes proxy download');
+ await as('authenticated',A);
+ await db.query('select public.save_profile($1)',[JSON.stringify({...profile,avatar_url:replacementPath})]);
+ await as('anon');await proxyHeaders();assert.equal(await resolve(),replacementPath);
+ assert.equal((await db.query("select * from storage.objects where name=$1",[avatarPath])).rows.length,0,'Replaced avatars are not publicly readable');
+ await as('authenticated',A);
+ profile.avatar_url=null;
+ await db.query('select public.save_profile($1)',[JSON.stringify(profile)]);
+ assert.equal((await db.query("delete from storage.objects where bucket_id='avatars' returning name")).rows.length,3,'Owner replacement/removal cleanup remains allowed');
+ await as('anon');await proxyHeaders();assert.equal(await resolve(),null,'Removed avatar cannot be resolved');
+ assert.equal((await db.query('select * from public.community_members()')).rows[0].avatar_url,null);
  await as('authenticated',A);
  const draft=(await db.query('select * from public.save_contribution(null,$1,false)',[JSON.stringify(payload)])).rows[0];assert.equal(draft.status,'draft');
  const id=draft.id;
@@ -67,6 +156,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await as('authenticated',A);await db.query('select public.save_profile($1)',[JSON.stringify({...profile,public_profile:false})]);
  await as('anon');assert.equal((await db.query('select * from public.community_members()')).rows.length,0);
  await as('authenticated',M);assert.equal((await db.query('select * from public.review_events')).rows.length,5);
- console.log('PASS: migration, role escalation rejection, private profiles, opt-in/out, ownership, draft privacy, status workflow, reviewer audit, file policies and published-only projection.');
+ console.log('PASS ('+profileSetup+'): reconciliation guards, preserved data/grants/RLS, migration, role escalation rejection, private profiles, opt-in/out, ownership, draft privacy, status workflow, reviewer audit, file policies and published-only projection.');
  await db.close();
+ }
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -8,6 +8,7 @@ export interface Profile { id:string;full_name:string;avatar_url:string|null;rel
 export interface Para {id:string;name_en:string;name_bn:string;active:boolean;}
 export interface Contribution {id:string;user_id:string;contribution_type:typeof contributionTypes[number];title:string;description:string;approximate_year:string;location_text:string;source_information:string;additional_notes:string;status:ContributionStatus;good_faith:boolean;rights_confirmed:boolean;reviewer_notes:string;created_at:string;updated_at:string;submitted_at:string|null;published_at:string|null;}
 export interface Media {id:string;contribution_id:string;user_id:string;bucket:"contribution-images"|"contribution-documents";path:string;original_name:string;created_at:string;}
+// Public avatar_url is a same-origin proxy reference, never a Storage path.
 export interface Member {member_key:string;full_name:string;avatar_url:string|null;para:string;para_bn:string;school:string;current_city:string;current_country:string;relationship_to_tamai:Relationship;join_year:number;}
 export type PublishedContribution = Pick<Contribution,"id"|"contribution_type"|"title"|"description"|"approximate_year"|"location_text"|"source_information"|"published_at">;
 export interface ReviewEvent {id:number;contribution_id:string;reviewer_id:string;from_status:string;to_status:string;notes:string;created_at:string;}
