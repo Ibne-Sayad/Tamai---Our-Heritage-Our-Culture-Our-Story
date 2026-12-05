@@ -5,10 +5,6 @@
 .community-page .community-filter-toggle{display:none}
 .archive-dialog{overscroll-behavior:contain}
 .dialog-close{position:sticky;top:0;z-index:2}
-.community-nav .account-menu{margin-top:0}
-.community-nav-inner>a,.account-menu summary{min-height:44px;display:flex;align-items:center}
-.account-menu summary{display:list-item;line-height:24px}
-.account-menu>div{max-height:70dvh;overflow:auto;max-width:calc(100vw - 40px)}
 @media(max-width:1100px){
  .mobile-nav{max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(16px,env(safe-area-inset-bottom))}
  .mobile-nav a{min-width:0;overflow-wrap:anywhere;line-height:1.65}
