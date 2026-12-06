@@ -18,8 +18,8 @@ export function ArchiveStatusBadge({ status }: { status: ArchiveStatus }) {
  const { copy } = useLanguage();
  return <span className={`public-status status-${status}`}>{copy.public.common.status[status].label}</span>;
 }
-export function ArchiveVisual({ image, label, className = "" }: { image?: ArchiveImage; label: string; className?: string }) {
- return image ? <div className={`archive-visual ${className}`}><img src={image.src} alt={image.alt} loading="lazy" decoding="async"/></div> : <div className={`archive-visual photo-placeholder ${className}`}><Icon kind={5}/><span>{label}</span></div>;
+export function ArchiveVisual({ image, label, className = "", contain=false }: { image?: ArchiveImage; label: string; className?: string; contain?:boolean }) {
+ return image ? <div className={`archive-visual ${className}`}><img src={image.src} alt={image.alt} style={contain?{objectFit:"contain"}:undefined} loading="lazy" decoding="async"/></div> : <div className={`archive-visual photo-placeholder ${className}`}><Icon kind={5}/><span>{label}</span></div>;
 }
 export function PublicCTA({ title, text, button }: { title: string; text: string; button?: string }) {
  const { copy } = useLanguage();

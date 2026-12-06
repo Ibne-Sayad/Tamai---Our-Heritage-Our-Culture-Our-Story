@@ -68,7 +68,7 @@ export function PublishedArchive(){
   <form className="community-filters archive-filters" onSubmit={event=>{event.preventDefault();setPage(0);setQuery({search:search.trim(),type});}}>
    <label>{t.archiveSearch}<input type="search" maxLength={120} value={search} onChange={event=>setSearch(event.target.value)}/></label>
    <label>{t.type}<select value={type} onChange={event=>{setType(event.target.value);setPage(0);setQuery({search:search.trim(),type:event.target.value});}}><option value="">{t.all}</option>{contributionTypes.map((id,i)=><option key={id} value={id}>{copy.public.contribution.types[i]}</option>)}</select></label>
-   <button className="button button-green" disabled={loading||!configured}>{t.searchButton}</button>
+   <button className="button button-green" disabled={loading||!configured}>{t.archiveSearchButton}</button>
   </form>
   {!configured?<p className="public-notice">{t.setup}</p>:loading?<p role="status">{t.loading}</p>:error?<p role="alert">{t.error}</p>:rows.length?<PublishedCards rows={rows.slice(0,12)}/>:<p className="public-notice">{t.noArchiveResults}</p>}
   {configured&&!error&&<Pagination page={page} hasNext={!loading&&rows.length>12} onChange={next=>{if(!loading)setPage(next);}}/>}

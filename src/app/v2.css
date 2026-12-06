@@ -25,3 +25,13 @@
 @media(min-width:1280px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px}}
 @media(min-width:768px) and (max-width:1279px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 @media(max-width:767px){.hero.container{width:calc(100% - 40px);margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:32px}.hero-copy{min-width:0}.hero-buttons>a{min-height:44px}}
+
+/* Homepage memories: retain the asymmetric grid and full wide architectural views. */
+.gallery .gallery-item{min-width:0;display:flex;flex-direction:column}
+.gallery .home-gallery-visual{position:relative;min-height:180px;height:auto;flex:1;overflow:hidden}
+.gallery .gallery-item-0 .home-gallery-visual{min-height:380px}
+.gallery .gallery-item figcaption strong{font-weight:500}
+.gallery .home-gallery-caption{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+html[lang=bn] .gallery .home-gallery-caption{font-size:14px;line-height:1.8}
+@media(max-width:700px){.gallery .gallery-item-0 .home-gallery-visual{min-height:0;flex:none;aspect-ratio:1600/727}.gallery .home-gallery-visual{min-height:160px}}
+@media(max-width:380px){.gallery .home-gallery-visual{min-height:0;flex:none;aspect-ratio:4/3}.gallery .gallery-item-0 .home-gallery-visual{aspect-ratio:1600/727}}

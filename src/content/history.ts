@@ -254,7 +254,7 @@ const en = {
   contributeText: "Old photographs, family papers and carefully recalled details can help build a fuller history. Corrections are welcome, and names and dates should come with sources that can be checked.",
   contributeItems: ["Old photographs", "Family documents", "Historical memories", "Institution records", "Corrections", "Names & dates with supporting sources"],
   contributeButton: "Help preserve Tamai’s history",
-  contributeNote: "Contributions are not open yet. Keep source details and permission to share with your material.",
+  contributeNote: "Sign in to save a draft or submit material for review. Include sources and permission to share.",
 };
 
 const bn: typeof en = {
@@ -368,6 +368,6 @@ const bn: typeof en = {
   contributeText: "পুরোনো ছবি, পারিবারিক কাগজপত্র ও যত্নে মনে রাখা তথ্য আরও পূর্ণ ইতিহাস গড়তে সাহায্য করবে। সংশোধন স্বাগত; নাম ও তারিখের সঙ্গে যাচাই করা যায় এমন উৎস থাকা দরকার।",
   contributeItems: ["পুরোনো ছবি", "পারিবারিক নথি", "ঐতিহাসিক স্মৃতি", "প্রতিষ্ঠানের নথি", "সংশোধন", "সমর্থনকারী উৎসসহ নাম ও তারিখ"],
   contributeButton: "তামাইয়ের ইতিহাস সংরক্ষণে আপনার তথ্য দিন",
-  contributeNote: "অবদান জমা দেওয়া এখনো চালু হয়নি। উপকরণের সঙ্গে উৎসের তথ্য ও শেয়ার করার অনুমতি রাখুন।",
+  contributeNote: "সাইন ইন করে খসড়া সংরক্ষণ বা পর্যালোচনার জন্য তথ্য জমা দিন। উৎস ও প্রকাশের অনুমতি যুক্ত করুন।",
 };
 export const historyTranslations = { en, bn } satisfies Record<Locale, typeof en>;
