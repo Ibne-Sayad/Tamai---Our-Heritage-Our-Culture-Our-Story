@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
@@ -25,6 +26,6 @@ export function CulturePage() {
       <section className="container section" id="culture-voices"><SectionHeading eyebrow={t.voicesLabel} title={t.voicesTitle} text={t.voicesText}/><ul className="culture-voices">{t.voices.map(voice=><li key={voice}><span className="culture-voice-mark" aria-hidden="true">“</span><div><h3>{voice}</h3><p>{t.voicePending}</p></div></li>)}</ul></section>
       <section className="container section culture-contribution"><div className="contribute-section"><div><p className="eyebrow">{t.contributeLabel}</p><h2>{t.contributeTitle}</h2><p>{t.contributeText}</p><Link className="button button-green" href="/contribute">{t.contributeButton}<Arrow/></Link></div><div className="contribute-actions"><ul>{t.contributeItems.map(item=><li key={item}><span aria-hidden="true"><SymbolIcon name="plus"/></span>{item}</li>)}</ul></div></div></section>
       <section className="container section culture-gallery"><SectionHeading eyebrow={t.galleryLabel} title={t.galleryTitle} text={t.galleryText}/><div className="culture-gallery-grid">{t.galleryItems.map((item,i)=><figure key={item}><div className={`photo-placeholder culture-gallery-photo culture-gallery-photo-${i%3}`}><Icon kind={5}/><span>{t.photoPending}</span></div><figcaption><span aria-hidden="true">{number(i)}</span>{item}</figcaption></figure>)}</div></section>
-    </main><Footer/>
+    <PublishedSection category="culture"/></main><Footer/>
   </>;
 }

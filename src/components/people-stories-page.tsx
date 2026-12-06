@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import { useLanguage } from "./language-provider";
 import { PublicShell, PublicHero, PublicCTA } from "./public-shared";
 import { SectionHeading } from "./section-heading";
@@ -16,5 +17,5 @@ export function PeopleStoriesPage() {
   <section className="public-generations section"><div className="container"><SectionHeading eyebrow={t.generationsLabel} title={t.generationsTitle} text={t.generationsText}/><div className="generation-grid">{t.generations.map((title,i)=><article key={title}><span className="generation-thread" aria-hidden="true"/><h3>{title}</h3><p>{t.generationText[i]}</p></article>)}</div></div></section>
   <section className="container section"><SectionHeading eyebrow={t.archiveLabel} title={t.archiveTitle}/><p className="public-notice" id="story-filter-notice">{c.filterNotice}</p><fieldset disabled className="story-filters" aria-describedby="story-filter-notice"><legend className="sr-only">{t.archiveLabel}</legend><label>{t.search}<input type="search" placeholder={t.search}/></label><label>{t.category}<select><option>{c.all}</option>{t.categories.map(item=><option key={item}>{item}</option>)}</select></label><label>{t.period}<select><option>{t.allPeriods}</option>{t.generations.map(item=><option key={item}>{item}</option>)}</select></label><label>{t.status}<select><option>{t.allStatuses}</option>{archiveStatuses.map(status=><option key={status}>{c.status[status].label}</option>)}</select></label></fieldset><div className="public-empty"><Icon kind={0}/><h3>{c.noRecords}</h3><p>{c.pending}</p></div></section>
   <PublicCTA title={t.cta} text={t.ctaText}/>
- </PublicShell>;
+ <PublishedSection category="story"/></PublicShell>;
 }

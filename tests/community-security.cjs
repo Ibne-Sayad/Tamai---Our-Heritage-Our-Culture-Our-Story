@@ -261,6 +261,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await as('anon');assert.equal((await db.query('select * from public.community_members()')).rows.length,0);
  await as('authenticated',M);assert.equal((await db.query('select * from public.review_events where contribution_id=$1',[id])).rows.length,5,'Original append-only history remains intact');assert.equal((await db.query('select * from public.review_events')).rows.length,13);
  console.log('PASS ('+profileSetup+'): reconciliation guards, preserved data/grants/RLS, migration, role escalation rejection, private profiles, opt-in/out, ownership, draft privacy, status workflow, reviewer audit, file policies and published-only projection.');
+ await require('./archive-discovery-security.cjs')({db,as,A,M,payload,proxyHeaders});
  await db.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});

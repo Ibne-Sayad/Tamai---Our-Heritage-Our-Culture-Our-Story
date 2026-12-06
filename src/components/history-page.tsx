@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
@@ -107,7 +108,7 @@ export function HistoryPage() {
         <div><p className="eyebrow">{t.contributeLabel}</p><h2>{t.contributeTitle}</h2><p>{t.contributeText}</p><Link className="button button-green" href="/contribute">{t.contributeButton}<Arrow/></Link></div>
         <div className="contribute-actions"><ul>{t.contributeItems.map(item => <li key={item}><span aria-hidden="true"><SymbolIcon name="plus"/></span>{item}</li>)}</ul><p className="history-note">{t.contributeNote}</p></div>
       </div></section>
-    </main>
+    <PublishedSection category="history"/></main>
     <Footer/>
   </>;
 }

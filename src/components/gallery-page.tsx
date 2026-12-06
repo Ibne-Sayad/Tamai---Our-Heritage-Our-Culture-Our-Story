@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
@@ -22,5 +23,5 @@ export function GalleryPage() {
   <section className="public-tinted section"><div className="container public-columns"><SectionHeading eyebrow={t.wantedLabel} title={t.wantedTitle}/><div><p>{t.wantedText}</p><ul className="public-topic-list">{t.wantedItems.map(item=><li key={item}>{item}</li>)}</ul><Link className="button button-green gallery-contribute-link" href="/contribute">{t.cta}<Arrow/></Link></div></div></section>
   
   <dialog ref={dialog} className="archive-dialog public-page" aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-note" onKeyDown={event=>{if(event.key!=="Tab")return;const items=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]'));const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}} onClose={()=>{setSelected(null);opener.current?.focus();}} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}}><button className="dialog-close" onClick={close} autoFocus>{c.close}<span aria-hidden="true"><SymbolIcon name="close"/></span></button>{active && <><h2 id="gallery-dialog-title">{active.title}</h2><p id="gallery-dialog-note" className="public-notice">{t.modalNote}</p><ArchiveVisual image={active.image} label={c.photo}/><p>{active.caption}</p><dl className="public-facts">{([["category",t.categories[galleryCategories.indexOf(active.category)]],["year",active.year],["location",active.location],["source",active.source],["contributor",active.contributor]] as const).map(([key,value])=><div key={key}><dt>{c.labels[key]}</dt><dd>{value}</dd></div>)}<div><dt>{c.labels.status}</dt><dd><ArchiveStatusBadge status={active.status}/></dd></div><div><dt>{c.labels.related}</dt><dd>{active.relatedStory ? <Link href={active.relatedStory.href} onClick={close}>{active.relatedStory.title}</Link> : t.relatedPending}</dd></div></dl></>}</dialog>
- </PublicShell>;
+ <PublishedSection imagesOnly/></PublicShell>;
 }

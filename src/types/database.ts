@@ -1,4 +1,4 @@
-import type { Profile,Para,Contribution,Media,Member,PublishedContribution,ReviewEvent } from "./community";
+import type { Profile,Para,Contribution,Media,Member,PublishedContribution,PublishedArchiveEntry,ReviewEvent } from "./community";
 export type Json = string|number|boolean|null|{[key:string]:Json|undefined}|Json[];
 type Table<T> = {Row:{[K in keyof T]:T[K]};Insert:never;Update:never;Relationships:[]};
 export type Database = { public:{
@@ -12,6 +12,8 @@ export type Database = { public:{
  register_media:{Args:{p_contribution:string;p_bucket:string;p_path:string;p_name:string};Returns:Media[]};
  remove_media:{Args:{p_id:string};Returns:undefined};
  community_members:{Args:{p_search?:string;p_para?:string;p_school?:string;p_country?:string;p_relationship?:string;p_page?:number};Returns:Member[]};
+ published_archive:{Args:{p_search?:string;p_type?:string;p_page?:number;p_id?:string;p_images_only?:boolean};Returns:PublishedArchiveEntry[]};
+ resolve_published_image:{Args:{p_contribution:string;p_image:string};Returns:string|null};
  published_contributions:{Args:{p_page?:number};Returns:PublishedContribution[]};
  }
 }};

@@ -14,3 +14,5 @@ export type PublishedContribution = Pick<Contribution,"id"|"contribution_type"|"
 export interface ReviewEvent {id:number;contribution_id:string;reviewer_id:string;from_status:string;to_status:string;notes:string;created_at:string;}
 export function isReviewer(role?:string){return role==="admin"||role==="moderator";}
 export function reviewTransitions(status:ContributionStatus):ContributionStatus[]{return status==="submitted"?["under_review","needs_changes","rejected"]:status==="under_review"?["published","needs_changes","rejected"]:status==="approved"?["published","needs_changes","rejected"]:[];}
+
+export interface PublishedArchiveEntry extends PublishedContribution {contributor_name:string;image_id:string|null;}

@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
@@ -103,7 +104,7 @@ export function TextileHeritage() {
         <div className="textile-gallery-grid">{t.gallery.map((label, i) => <figure key={label}><div className="photo-placeholder"><Icon kind={5}/><span>{copy.photoPending}</span></div><figcaption><span>{label}</span><span>{number(i)}</span></figcaption></figure>)}</div><p className="gallery-note">{t.galleryNote}</p>
       </section>
       <section className="container section textile-references" id="textile-references"><SectionHeading eyebrow={t.referencesLabel} title={t.referencesTitle}/><TextileSources sources={Object.keys(textileReferences)}/></section>
-    </main>
+    <PublishedSection category="textile"/></main>
     <Footer/>
   </>;
 }
