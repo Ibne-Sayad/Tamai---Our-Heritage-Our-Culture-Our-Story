@@ -9,7 +9,7 @@ export function CommunityPage({title,intro,children}:{title:string;intro?:string
  return <PublicShell><section className="container community-page section"><p className="eyebrow">TAMAI · <span lang="bn">তামাই</span></p><h1>{title}</h1>{intro&&<p className="community-lead">{intro}</p>}{children}</section></PublicShell>;
 }
 export function CommunityGate({state}:{state:"setup"|"error"|"forbidden"}){const {copy}=useLanguage();const t=copy.community;return <CommunityPage title={t.account}><p role="status" className="public-notice">{t[state]}</p><Link className="text-link" href="/">{copy.nav[0]}</Link></CommunityPage>;}
-export function Pagination({page,hasNext,onChange}:{page:number;hasNext:boolean;onChange:(page:number)=>void}){const{copy,locale}=useLanguage();const t=copy.community;return <nav className="community-pagination" aria-label={t.page}><button disabled={page===0} onClick={()=>onChange(page-1)}>{t.previous}</button><span>{t.page} {new Intl.NumberFormat(locale).format(page+1)}</span><button disabled={!hasNext} onClick={()=>onChange(page+1)}>{t.next}</button></nav>;}
+export function Pagination({page,hasNext,onChange,disabled=false}:{page:number;hasNext:boolean;onChange:(page:number)=>void;disabled?:boolean}){const{copy,locale}=useLanguage();const t=copy.community;return <nav className="community-pagination" aria-label={t.page}><button disabled={disabled||page===0} onClick={()=>onChange(page-1)}>{t.previous}</button><span>{t.page} {new Intl.NumberFormat(locale).format(page+1)}</span><button disabled={disabled||!hasNext} onClick={()=>onChange(page+1)}>{t.next}</button></nav>;}
 export function PrivateMedia({bucket,path,label,image=false}:{bucket:string;path:string;label:string;image?:boolean}){
  const [url,setUrl]=useState("");const [failed,setFailed]=useState(false);const{copy}=useLanguage();
  useEffect(()=>{let active=true;setUrl("");setFailed(false);async function sign(){try{const c=browserSupabase();if(!c)return;const {data,error}=await c.storage.from(bucket).createSignedUrl(path,60);if(active){setUrl(data?.signedUrl??"");setFailed(!!error);}}catch{if(active)setFailed(true);}}void sign();const timer=setInterval(()=>void sign(),45000);return()=>{active=false;clearInterval(timer);};},[bucket,path]);
@@ -18,7 +18,7 @@ export function PrivateMedia({bucket,path,label,image=false}:{bucket:string;path
 }
 
 // Fetch only opaque same-origin references. Blob URLs never disclose Storage URLs.
-export function PublicAvatar({src,label}:{src:string;label:string}){
+export function PublicAvatar({src,label,fallback}:{src:string;label:string;fallback?:ReactNode}){
  const[url,setUrl]=useState("");const[failed,setFailed]=useState(false);const{copy}=useLanguage();
  useEffect(()=>{
   let active=true;let objectUrl="";const controller=new AbortController();
@@ -36,5 +36,5 @@ export function PublicAvatar({src,label}:{src:string;label:string}){
   void refresh();const timer=setInterval(()=>void refresh(),45000);
   return()=>{active=false;controller.abort();clearInterval(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);};
  },[src]);
- return url?<img className="community-image" src={url} alt={label} loading="lazy"/>:<span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
+ return url?<img className="community-image" src={url} alt={label} loading="lazy" onError={()=>{setUrl("");setFailed(true);}}/>:fallback??<span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
 }

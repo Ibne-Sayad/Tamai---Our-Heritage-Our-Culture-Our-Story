@@ -1,10 +1,11 @@
+import type {OptionalProfileInfo,OptionalTextField,PublicProfileInfo} from "@/lib/profile-details";
 export const relationships = ["born","family","lived","current","connected"] as const;
 export type Relationship = typeof relationships[number];
 export const contributionTypes = ["history","story","institution","photo","textile","culture","correction","other"] as const;
 export const contributionStatuses = ["draft","submitted","under_review","needs_changes","approved","rejected","published"] as const;
 export type ContributionStatus = typeof contributionStatuses[number];
 export type Role = "user"|"moderator"|"admin";
-export interface Profile { id:string;full_name:string;avatar_url:string|null;relationship_to_tamai:Relationship;para:string;para_other:string;profession:string;current_address:string;school:string;current_city:string;current_country:string;public_profile:boolean;role:Role;created_at:string;updated_at:string; }
+export interface Profile { optional_info:OptionalProfileInfo;public_fields:OptionalTextField[]; id:string;full_name:string;avatar_url:string|null;relationship_to_tamai:Relationship;para:string;para_other:string;profession:string;current_address:string;school:string;current_city:string;current_country:string;public_profile:boolean;role:Role;created_at:string;updated_at:string; }
 export interface Para {id:string;name_en:string;name_bn:string;active:boolean;}
 export interface Contribution {id:string;user_id:string;contribution_type:typeof contributionTypes[number];title:string;description:string;approximate_year:string;location_text:string;source_information:string;additional_notes:string;status:ContributionStatus;good_faith:boolean;rights_confirmed:boolean;reviewer_notes:string;created_at:string;updated_at:string;submitted_at:string|null;published_at:string|null;}
 export interface Media {id:string;contribution_id:string;user_id:string;bucket:"contribution-images"|"contribution-documents";path:string;original_name:string;created_at:string;}
@@ -16,3 +17,5 @@ export function isReviewer(role?:string){return role==="admin"||role==="moderato
 export function reviewTransitions(status:ContributionStatus):ContributionStatus[]{return status==="submitted"?["under_review","needs_changes","rejected"]:status==="under_review"?["published","needs_changes","rejected"]:status==="approved"?["published","needs_changes","rejected"]:[];}
 
 export interface PublishedArchiveEntry extends PublishedContribution {contributor_name:string;image_id:string|null;}
+
+export interface PublicMember extends Member {optional_info?:PublicProfileInfo;}
