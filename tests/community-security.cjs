@@ -263,6 +263,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  console.log('PASS ('+profileSetup+'): reconciliation guards, preserved data/grants/RLS, migration, role escalation rejection, private profiles, opt-in/out, ownership, draft privacy, status workflow, reviewer audit, file policies and published-only projection.');
  await require('./archive-discovery-security.cjs')({db,as,A,M,payload,proxyHeaders});
  await require('./admin-publishing-security.cjs')({db,as,A,M,payload});
+ await require('./admin-editing-security.cjs')({db,as,A,M,payload});
  await db.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});

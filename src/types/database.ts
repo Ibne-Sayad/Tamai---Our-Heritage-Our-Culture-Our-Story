@@ -2,12 +2,15 @@ import type { Profile,Para,Contribution,Media,Member,PublishedContribution,Publi
 export type Json = string|number|boolean|null|{[key:string]:Json|undefined}|Json[];
 type Table<T> = {Row:{[K in keyof T]:T[K]};Insert:never;Update:never;Relationships:[]};
 export type Database = { public:{
- Tables:{profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
+ Tables:{contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
  resolve_community_avatar:{Args:{p_member_key:string};Returns:string|null};
  save_profile:{Args:{p_data:Json};Returns:Profile[]};
  save_contribution:{Args:{p_id:string|null;p_data:Json;p_submit:boolean};Returns:Contribution[]};
+ admin_edit_contribution:{Args:{p_id:string;p_data:Json;p_updated_at:string};Returns:Contribution[]};
+ admin_register_media:{Args:{p_contribution:string;p_bucket:string;p_path:string;p_name:string};Returns:Media[]};
+ admin_remove_media:{Args:{p_id:string};Returns:undefined};
  admin_publish_contribution:{Args:{p_id:string;p_notes?:string};Returns:Contribution[]};
  review_contribution:{Args:{p_id:string;p_status:string;p_notes:string};Returns:Contribution[]};
  register_media:{Args:{p_contribution:string;p_bucket:string;p_path:string;p_name:string};Returns:Media[]};
