@@ -144,6 +144,7 @@ export const historyTimeline: ReadonlyArray<{ id: HistoryPhase; status: HistoryS
 ];
 
 const en = {
+  memories:{"title":"Tamai Through the Years — Memories of the Past","eyebrow":"COMMUNITY PHOTOGRAPHIC MEMORIES","context":"Archival photographs shared by community members document flooding in Tamai, showing submerged homes, families travelling by boat, and everyday struggles during a major flood.","reconstructionLabel":"AI-assisted reconstruction","reconstructionNote":"This montage is an AI-assisted reconstruction, not an unaltered archival photograph. The historical context and date marking are supplied by the contributor.","markedYear":"1988 (marked on photograph; independently unverified)","yearScope":"The contributor reports this marking on one source photograph. It does not date all photographs in the collage.","originals":"Unmodified source photographs are retained privately, separately from this reconstruction.","originalsPending":"Unmodified source photographs have not been supplied for review.","permission":"Publication rights for the montage and source photographs confirmed by the project owner.","permissionPending":"Image display is awaiting publication permission.","view":"View the full montage"},
   sourceLinksLabel: "Sources",
   referencesTitle: "References",
   chronologyTitle: "Dated events and reports",
@@ -258,6 +259,7 @@ const en = {
 };
 
 const bn: typeof en = {
+  memories:{"title":"স্মৃতির পাতায় পুরোনো তামাই","eyebrow":"কমিউনিটির আলোকচিত্রের স্মৃতি","context":"স্থানীয়ভাবে সংরক্ষিত পুরোনো আলোকচিত্রে তামাই গ্রামের বন্যার স্মৃতি, পানিতে ডুবে থাকা ঘরবাড়ি, নৌকায় মানুষের যাতায়াত এবং দুর্যোগকালীন গ্রামীণ জীবনের চিত্র উঠে এসেছে।","reconstructionLabel":"এআই-সহায়তায় পুনর্গঠিত","reconstructionNote":"এই কোলাজটি এআই-সহায়তায় পুনর্গঠিত; এটি অপরিবর্তিত আর্কাইভ আলোকচিত্র নয়। ঐতিহাসিক প্রেক্ষাপট ও আলোকচিত্রের তারিখের তথ্য অবদানকারীর দেওয়া।","markedYear":"১৯৮৮ (আলোকচিত্রে লেখা; স্বাধীনভাবে যাচাই করা হয়নি)","yearScope":"অবদানকারী একটি মূল আলোকচিত্রে এই সাল লেখা থাকার কথা জানিয়েছেন। কোলাজের সব আলোকচিত্র এই সালের বলে দাবি করা হচ্ছে না।","originals":"মূল অপরিবর্তিত আলোকচিত্রগুলো এই পুনর্গঠন থেকে আলাদা করে ব্যক্তিগতভাবে সংরক্ষিত আছে।","originalsPending":"মূল অপরিবর্তিত আলোকচিত্রগুলো পর্যালোচনার জন্য সরবরাহ করা হয়নি।","permission":"প্রকল্পের মালিক কোলাজ ও মূল আলোকচিত্রের প্রকাশের অধিকার নিশ্চিত করেছেন।","permissionPending":"প্রকাশের অনুমতির অপেক্ষায় ছবি প্রদর্শন বন্ধ রাখা হয়েছে।","view":"সম্পূর্ণ কোলাজ দেখুন"},
   sourceLinksLabel: "তথ্যসূত্র",
   referencesTitle: "তথ্যসূত্র",
   chronologyTitle: "তারিখযুক্ত ঘটনা ও প্রতিবেদন",

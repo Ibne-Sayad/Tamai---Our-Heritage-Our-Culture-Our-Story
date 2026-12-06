@@ -7,6 +7,7 @@ import { textileTranslations } from "./textile";
 export type Locale = "en" | "bn";
 export const translations = {
   en: {
+    homeTextileLabels:["Reported weaving tradition","Reported weaving machines"],homeTextileEstimateNote:"Estimates attributed to their original reports and reporting periods, not current official statistics. The weaving tradition draws on local accounts reported by Prothom Alo.",homeTextileSourceNames:["Prothom Alo","Jago News (7 March 2026)"],galleryImageDisclosure:"This collection includes AI-assisted edits and reconstructions; original photographic provenance is not independently verified.",
     community: communityTranslations.en, public: publicTranslations.en,
     culture: cultureTranslations.en,
     institutionPage: institutionTranslations.en,
@@ -21,8 +22,8 @@ export const translations = {
     explore: "Explore Tamai", share: "Contribute Your Story", motif: "Threads of belonging", motifCaption: "A textile-inspired study · woven into our identity",
     strip: ["Rooted in our village", "Woven through generations", "Preserved together"],
     aboutLabel: "OUR HOME", aboutTitle: "A village with a story\nto carry forward.",
-    about: "Tamai is a village in Belkuchi, Sirajganj, Bangladesh, with a strong cultural identity and a close connection to weaving and the lungi trade.",
-    aboutMore: "This archive begins with a simple idea: the memories, everyday traditions and shared knowledge of a place deserve a home. Together, we can build a thoughtful record of Tamai for generations to come.",
+    about: "Tamai is a village in Bhangabari Union, Belkuchi, Sirajganj, Bangladesh. Known for its longstanding weaving tradition and lungi industry, the village is home to generations of artisans, traders, educators and families whose stories shape its identity.",
+    aboutMore: "From Tamai Bazar and the historic Eidgah field to schools, madrasas and textile workshops, each familiar place carries a part of our shared heritage.",
     exploreLabel: "EXPLORE THE ARCHIVE", exploreTitle: "Many threads. One Tamai.", exploreText: "Discover the places, practices and people that make our village our own.",
     categories: [
       { title: "History", description: "Tracing our roots through records and remembered stories." },
@@ -36,14 +37,15 @@ export const translations = {
     textileText: "Tamai’s long weaving tradition lives alongside a strong present-day power loom and lungi business. Textile work is an important part of the village’s identity and livelihoods.",
     textileMore: "This collection will bring together the stories of weavers, the making of cloth, and the knowledge passed from one generation to the next.", textileLink: "Help document this heritage", swatch: "PATTERN STUDY / LUNGI CHECK", swatchNote: "An illustrative textile pattern, awaiting local photographs.",
     institutionsLabel: "PLACES THAT BRING US TOGETHER", institutionsTitle: "Our community, in place.", institutionsText: "A growing directory of the institutions at the heart of village life.",
-    institutions: ["Educational institutions", "Religious institutions", "Markets & commercial centres", "Social & cultural organizations"], institutionNote: "Directory coming soon",
-    contributeLabel: "THIS STORY BELONGS TO ALL OF US", contributeTitle: "Your memories are\npart of our heritage.", contributeText: "An old photograph. A story from your grandparents. A detail only you remember. Help us preserve the Tamai you know.",
+    institutions: ["Educational institutions", "Religious institutions", "Markets & commercial centres", "Social & cultural organizations"], institutionNote: "Browse the institution names and sources in our community directory.",
+    contributeLabel: "THIS STORY BELONGS TO ALL OF US", contributeTitle: "Your memories are\npart of our heritage.", contributeText: "Share stories, photographs and corrections. Submissions are reviewed before public release; authorized admins can edit and publish them. Published contributions appear in the archive and relevant collections.",
     contributions: ["Historical information", "Old photographs", "Personal memories", "Institution information", "Suggestions & corrections"], contributeButton: "Contribute to Tamai",
     contributionNote: "Community submissions are open for review.", contributionDetails: "Sign in to share historical information, photographs, memories or corrections. Keep sources and sharing permissions with your material. Publication follows review.",
     galleryLabel: "A WINDOW INTO VILLAGE LIFE", galleryTitle: "Our memories, in frames.", galleryText: "Five supplied, edited views of village life and shared spaces.", gallery: ["Old Tamai", "Weaving & looms", "Village life", "Institutions", "Cultural events"], photoPending: "Awaiting community photographs", galleryNote: "Supplied, edited images exploring village life. Browse the gallery for published community contributions.",
     footerNote: "Built as a community-driven digital archive for Tamai.", footerPlace: "Tamai, Belkuchi, Sirajganj, Bangladesh", footerEnd: "Remembering our roots. Sharing our story.", backTop: "Back to top",
   },
   bn: {
+    homeTextileLabels:["শত বছরেরও বেশি তাঁতশিল্পের ঐতিহ্য","প্রতিবেদনে উল্লেখিত ১০ হাজারের বেশি তাঁতকল"],homeTextileEstimateNote:"হিসাবগুলো মূল প্রতিবেদনের ও প্রতিবেদনকালীন অনুমান; বর্তমান সরকারি পরিসংখ্যান নয়। তাঁতশিল্পের ঐতিহ্যের বিবরণ প্রথম আলোয় প্রকাশিত স্থানীয় ভাষ্যের ভিত্তিতে।",homeTextileSourceNames:["প্রথম আলো","জাগো নিউজ (৭ মার্চ ২০২৬)"],galleryImageDisclosure:"এই সংগ্রহে এআই-সহায়তায় সম্পাদিত ও পুনর্গঠিত ছবি রয়েছে; মূল আলোকচিত্রের উৎস স্বাধীনভাবে যাচাই করা হয়নি।",
     community: communityTranslations.bn, public: publicTranslations.bn,
     culture: cultureTranslations.bn,
     institutionPage: institutionTranslations.bn,
@@ -58,8 +60,8 @@ export const translations = {
     explore: "তামাই ঘুরে দেখুন", share: "আপনার গল্প শেয়ার করুন", motif: "আপন শিকড়ের বুনন", motifCaption: "বস্ত্রের নকশায় অনুপ্রাণিত · আমাদের পরিচয়ে বোনা",
     strip: ["আমাদের গ্রামেই শিকড়", "প্রজন্ম থেকে প্রজন্মে বোনা", "একসঙ্গে সংরক্ষণ"],
     aboutLabel: "আমাদের গ্রাম", aboutTitle: "একটি গ্রাম,\nআগামীর জন্য তার গল্প।",
-    about: "তামাই বাংলাদেশের সিরাজগঞ্জ জেলার বেলকুচির একটি গ্রাম। নিজস্ব সাংস্কৃতিক পরিচয়ের পাশাপাশি তাঁতশিল্প ও লুঙ্গি ব্যবসার সঙ্গে এই গ্রামের নিবিড় সম্পর্ক রয়েছে।",
-    aboutMore: "এই আর্কাইভের শুরু একটি সহজ ভাবনা থেকে: একটি জনপদের স্মৃতি, দৈনন্দিন ঐতিহ্য ও মানুষের জানা কথাগুলো সংরক্ষণের একটি জায়গা থাকা দরকার। সবার অংশগ্রহণে আগামী প্রজন্মের জন্য তামাইয়ের একটি যত্নশীল বিবরণ গড়ে তুলতে চাই।",
+    about: "তামাই বাংলাদেশের সিরাজগঞ্জ জেলার বেলকুচি উপজেলার ভাঙ্গাবাড়ী ইউনিয়নের একটি ঐতিহ্যবাহী গ্রাম। শত বছরেরও বেশি সময় ধরে গড়ে ওঠা তাঁতশিল্প ও লুঙ্গি উৎপাদনের ঐতিহ্য এই গ্রামের পরিচয়ের একটি গুরুত্বপূর্ণ অংশ।",
+    aboutMore: "তামাই বাজার, ঐতিহ্যবাহী ঈদগাহ ময়দান, বিদ্যালয়, মাদ্রাসা এবং তাঁত কারখানা—প্রতিটি স্থান জড়িয়ে আছে গ্রামের মানুষের জীবন, স্মৃতি ও ইতিহাসের সঙ্গে।",
     exploreLabel: "আর্কাইভ ঘুরে দেখুন", exploreTitle: "নানা সুতোয় এক তামাই।", exploreText: "আমাদের গ্রামের আপন জায়গা, চর্চা ও মানুষদের জানুন।",
     categories: [
       { title: "ইতিহাস", description: "নথি ও মানুষের স্মৃতিতে আমাদের শিকড়ের খোঁজ।" },
@@ -73,8 +75,8 @@ export const translations = {
     textileText: "তামাইয়ের দীর্ঘ তাঁতের ঐতিহ্যের পাশাপাশি বর্তমানে পাওয়ার লুম ও লুঙ্গির ব্যবসার শক্ত উপস্থিতি রয়েছে। বস্ত্রশিল্প গ্রামের পরিচয় ও জীবিকার একটি গুরুত্বপূর্ণ অংশ।",
     textileMore: "এই সংগ্রহে তুলে ধরা হবে তাঁতিদের গল্প, কাপড় তৈরির প্রক্রিয়া এবং প্রজন্ম থেকে প্রজন্মে পৌঁছে যাওয়া অভিজ্ঞতা।", textileLink: "এই ঐতিহ্য সংরক্ষণে সাহায্য করুন", swatch: "নকশার নমুনা / লুঙ্গির চেক", swatchNote: "প্রতীকী বস্ত্রের নকশা; স্থানীয় ছবির অপেক্ষায়।",
     institutionsLabel: "আমাদের মিলনের স্থান", institutionsTitle: "আমাদের সমাজ, আমাদের প্রতিষ্ঠান।", institutionsText: "গ্রামীণ জীবনের সঙ্গে জড়িত প্রতিষ্ঠানগুলোর একটি ক্রমবর্ধমান তালিকা।",
-    institutions: ["শিক্ষাপ্রতিষ্ঠান", "ধর্মীয় প্রতিষ্ঠান", "বাজার ও বাণিজ্যকেন্দ্র", "সামাজিক ও সাংস্কৃতিক সংগঠন"], institutionNote: "তালিকা শিগগিরই আসছে",
-    contributeLabel: "এই গল্প আমাদের সবার", contributeTitle: "আপনার স্মৃতিও\nআমাদের ঐতিহ্য।", contributeText: "একটি পুরোনো ছবি। দাদা-দাদির মুখে শোনা গল্প। শুধু আপনার মনে থাকা কোনো তথ্য। আপনার চেনা তামাইকে সংরক্ষণে সাহায্য করুন।",
+    institutions: ["শিক্ষাপ্রতিষ্ঠান", "ধর্মীয় প্রতিষ্ঠান", "বাজার ও বাণিজ্যকেন্দ্র", "সামাজিক ও সাংস্কৃতিক সংগঠন"], institutionNote: "কমিউনিটির প্রতিষ্ঠান তালিকায় নাম ও উৎস দেখুন।",
+    contributeLabel: "এই গল্প আমাদের সবার", contributeTitle: "আপনার স্মৃতিও\nআমাদের ঐতিহ্য।", contributeText: "গল্প, ছবি ও সংশোধন জমা দিন। সর্বজনীন প্রকাশের আগে অবদান পর্যালোচনা করা হয়; অনুমোদিত প্রশাসকরা সম্পাদনা ও প্রকাশ করতে পারেন। প্রকাশিত অবদান আর্কাইভ ও সংশ্লিষ্ট সংগ্রহে দেখা যায়।",
     contributions: ["ঐতিহাসিক তথ্য", "পুরোনো ছবি", "ব্যক্তিগত স্মৃতি", "প্রতিষ্ঠানের তথ্য", "পরামর্শ ও সংশোধন"], contributeButton: "তামাইয়ে অবদান রাখুন",
     contributionNote: "কমিউনিটির অবদান পর্যালোচনার জন্য গ্রহণ করা হচ্ছে।", contributionDetails: "সাইন ইন করে ইতিহাস, ছবি, স্মৃতি বা সংশোধন জমা দিন। উপকরণের সঙ্গে উৎস ও প্রকাশের অনুমতি রাখুন। পর্যালোচনার পর প্রকাশ করা হয়।",
     galleryLabel: "গ্রামীণ জীবনের জানালা", galleryTitle: "ছবির ফ্রেমে আমাদের স্মৃতি।", galleryText: "গ্রামীণ জীবন ও পরিচিত পরিসরের সরবরাহ করা পাঁচটি সম্পাদিত দৃশ্য।", gallery: ["পুরোনো তামাই", "তাঁত ও বুনন", "গ্রামীণ জীবন", "প্রতিষ্ঠান", "সাংস্কৃতিক অনুষ্ঠান"], photoPending: "সবার কাছ থেকে ছবির অপেক্ষায়", galleryNote: "গ্রামীণ জীবনের সরবরাহ করা সম্পাদিত ছবি। প্রকাশিত কমিউনিটির অবদান দেখতে গ্যালারিতে যান।",

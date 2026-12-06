@@ -125,3 +125,12 @@ html[lang=bn] .history-contribute-inner h2 { font-size: 37px; }
 @media(max-width:380px) {
   .history-page h1 { font-size: 70px; }.history-legend dl { grid-template-columns: minmax(0,1fr); }.history-status { font-size: 11px; }.folio-study { height: 365px; padding: 24px; }.folio-paper { padding: 24px; }.folio-title { font-size: 35px; }.folio-ribbon { right: 34px; }.history-name-note { grid-template-columns: minmax(0,1fr); }.history-name-note > .history-status { grid-column: 1; }.history-name-note > svg { display: none; }.history-origin-themes { grid-template-columns: minmax(0,1fr); }.history-principle { padding-inline: 21px; }.history-contribute-inner { padding-inline: 22px; }.history-contribute-inner h2 { font-size: 37px; }html[lang=bn] .history-page h1 { font-size: 52px; }html[lang=bn] .folio-title { font-size: 29px; }
 }
+
+/* Community flood montage remains separate from the dated historical timeline. */
+.history-memories>h2{margin-bottom:28px}
+.history-memories .history-two-col{align-items:start}
+.history-memory-figure{min-width:0;margin:0;padding:14px;border:1px solid var(--line);background:var(--paper)}
+.history-memory-figure .archive-visual{min-height:0}
+.history-memory-figure figcaption{padding-top:12px;font-size:13px;color:var(--muted);line-height:1.8}
+.history-memory-figure .text-link{margin-top:10px;min-height:44px}
+.history-memories .public-facts dd p{margin-top:8px}

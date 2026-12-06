@@ -1,4 +1,6 @@
 "use client";
+import {ArchiveVisual} from "./public-shared";
+import {historyFloodMemory,historyFloodMemoryImage,editorialTranslations} from "@/content/editorial";
 import {PublishedSection} from "./published-archive";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
@@ -33,6 +35,7 @@ function StatusLabel({ status, short = false }: { status: HistoryStatus; short?:
 export function HistoryPage() {
   const { copy, locale } = useLanguage();
   const t = copy.history;
+  const memories=t.memories,image=historyFloodMemoryImage(),credits=editorialTranslations[locale];
   const index = (i: number) => new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 }).format(i + 1);
   return <>
     <a className="skip-link" href="#main">{copy.skip}</a>
@@ -96,6 +99,18 @@ export function HistoryPage() {
       <section className="container section history-voices" id="voices">
         <div className="history-two-col"><div><SectionHeading eyebrow={t.voicesLabel} title={t.voicesTitle}/><p className="history-voices-intro">{t.voicesText}</p></div><ul className="history-voice-topics">{t.voicesTopics.map(topic => <li key={topic}>{topic}</li>)}</ul></div>
         <aside className="history-principle"><p className="eyebrow">{t.principleLabel}</p><p className="history-principle-text">{t.principle}</p><div><p>{t.principleText}</p><p className="history-caption">{t.voicesNote}</p></div></aside>
+      </section>
+
+      <section className="container section history-memories" id="history-photographic-memories" aria-labelledby="history-memories-title">
+        <p className="eyebrow">{memories.eyebrow}</p><h2 id="history-memories-title">{memories.title}</h2>
+        <div className="history-two-col"><div className="history-prose"><StatusLabel status="memory"/><p>{memories.context}</p><p className="history-note">{memories.reconstructionNote}</p>
+          <dl className="public-facts">
+            <div><dt>{credits.date}</dt><dd>{memories.markedYear}<p className="history-caption">{memories.yearScope}</p></dd></div>
+            <div><dt>{credits.photographer}</dt><dd>{image?.photographer??credits.unknown}</dd></div>
+            <div><dt>{credits.source}</dt><dd>{image?.source?.title[locale]??credits.unknown}</dd></div>
+            <div><dt>{credits.permission}</dt><dd>{image?memories.permission:memories.permissionPending}</dd></div>
+          </dl><p className="history-note">{historyFloodMemory.originalsRetainedPrivately?memories.originals:memories.originalsPending}</p>
+        </div>{image?<figure className="history-memory-figure"><ArchiveVisual image={{src:image.src,alt:image.description[locale]+" "+memories.reconstructionLabel}} label={memories.title} contain dimensions={{width:image.width,height:image.height}} sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1340px) 45vw, 600px"/><figcaption><p>{memories.reconstructionLabel}</p><a className="text-link" href={image.src} target="_blank" rel="noopener noreferrer">{memories.view}<Arrow/></a></figcaption></figure>:<p className="history-note">{memories.permissionPending}</p>}</div>
       </section>
 
       <section className="history-sources-section section" id="history-sources"><div className="container">

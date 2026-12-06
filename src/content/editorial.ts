@@ -42,37 +42,38 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-old-tamai",
   "category": "historical",
-  "src": "/tamai-old-tamai-ai-reconstruction.webp",
-  "originalSrc": "/tamai-old-tamai-ai-reconstruction.webp",
-  "width": 1600,
-  "height": 727,
+  "src": "/Old Tamai Flood Heritage Montage.png",
+  "originalSrc": "/Old Tamai Flood Heritage Montage.png",
+  "width": 1254,
+  "height": 1254,
   "title": {
    "en": "Old Tamai",
    "bn": "পুরোনো তামাই"
   },
   "description": {
-   "en": "Edited view of a village playing field, trees, memorial arches and nearby buildings.",
-   "bn": "খেলার মাঠ, গাছপালা, স্মৃতিসৌধের খিলান ও আশপাশের ভবনের সম্পাদিত দৃশ্য।"
+   "en": "Old Tamai heritage montage showing flooded homes, boat journeys, a father holding a child and community cooking.",
+   "bn": "বন্যাকবলিত ঘরবাড়ি, নৌযাত্রা, শিশুকে কোলে নেওয়া বাবা ও সমবেত রান্নার দৃশ্যসহ পুরোনো তামাইয়ের ঐতিহ্য কোলাজ।"
   },
   "caption": {
-   "en": "The village field and familiar buildings in an edited view.",
-   "bn": "সম্পাদিত দৃশ্যে গ্রামের মাঠ ও পরিচিত ভবন।"
+   "en": "A community-supplied collage of flood-time memories and everyday village life in earlier years.",
+   "bn": "সম্প্রদায়ের সরবরাহ করা কোলাজে বন্যার সময়ের স্মৃতি ও আগের দিনের গ্রামীণ জীবন ধরা আছে।"
   },
-  "fit": "contain",
+  "fit": "cover",
   "position": "50% 50%",
   "pages": [
-   "home"
+   "home",
+   "history"
   ],
   "photographer": null,
   "source": {
    "title": {
-    "en": "User-supplied edited image",
-    "bn": "ব্যবহারকারীর সরবরাহ করা সম্পাদিত ছবি"
+    "en": "Project owner supplied heritage montage; original photographic sources unverified",
+    "bn": "প্রকল্পের মালিকের সরবরাহ করা ঐতিহ্য কোলাজ; মূল আলোকচিত্রের উৎস যাচাই করা হয়নি"
    },
    "href": null
   },
   "date": null,
-  "authenticity": "ai_modified_image",
+  "authenticity": "ai_assisted_illustration",
   "permission": {
    "status": "display_authorized",
    "reference": "Project owner requested homepage display; original photographer/source details not supplied."
@@ -178,8 +179,8 @@ export const homepageGalleryImages:EditorialImage[]=[
    "en": "An edited view of a madrasa courtyard and its buildings.",
    "bn": "সম্পাদিত দৃশ্যে মাদ্রাসার প্রাঙ্গণ ও ভবন।"
   },
-  "fit": "contain",
-  "position": "50% 50%",
+  "fit": "cover",
+  "position": "55% 54%",
   "pages": [
    "home"
   ],
@@ -218,7 +219,7 @@ export const homepageGalleryImages:EditorialImage[]=[
    "en": "Schoolchildren performing together on an outdoor field.",
    "bn": "খোলা মাঠে স্কুলশিক্ষার্থীদের সম্মিলিত পরিবেশনা।"
   },
-  "fit": "contain",
+  "fit": "cover",
   "position": "50% 65%",
   "pages": [
    "home"
@@ -260,3 +261,17 @@ export function publicEditorialPhotographs(page:EditorialPage){
  return editorialImages.filter(image=>image.pages.includes(page)&&isPublicEditorialPhotograph(image));
 }
 export const editorialTranslations={"en":{"photographer":"Photographer","source":"Source","permission":"Permission","date":"Date","authenticity":"Authenticity","unknown":"Not supplied","cleared":"Permission cleared for publication","original":"Original photograph","empty":"No permission-cleared editorial photographs have been supplied yet. See published community images below.","illustrationNote":"The homepage landmark collage is an AI-assisted illustration, not an archival photograph or historical evidence."},"bn":{"photographer":"আলোকচিত্রী","source":"উৎস","permission":"অনুমতি","date":"তারিখ","authenticity":"ছবির প্রকৃতি","unknown":"সরবরাহ করা হয়নি","cleared":"প্রকাশের অনুমতি নিশ্চিত","original":"মূল আলোকচিত্র","empty":"প্রকাশের অনুমতিসহ সম্পাদকীয় আলোকচিত্র এখনো সরবরাহ করা হয়নি। নিচে প্রকাশিত কমিউনিটির ছবি দেখুন।","illustrationNote":"হোমপেজের স্মৃতিসৌধ কোলাজটি এআই-সহায়তায় নির্মিত অলংকরণ; এটি আর্কাইভের আলোকচিত্র বা ঐতিহাসিক প্রমাণ নয়."}};
+
+// Rights and original retention confirmed by the project owner; no private paths are published.
+export const historyFloodMemory={
+ imageId:"homepage-old-tamai",
+ permission:{status:"confirmed" as "confirmed"|"pending",reference:"Project owner confirmed publication rights for montage and source photographs." as string|null},
+ originalsRetainedPrivately:true,
+ dateEvidence:{year:"1988",scope:"one_source_photograph",basis:"contributor_reported_marking",independentlyVerified:false,originalInspected:false},
+};
+export function historyFloodMemoryImage(){
+ if(historyFloodMemory.permission.status!=="confirmed"||!historyFloodMemory.permission.reference?.trim())return null;
+ const image=homepageGalleryImages.find(item=>item.id===historyFloodMemory.imageId);
+ return image?.pages.includes("history")&&image.publication==="published"&&image.authenticity==="ai_assisted_illustration"&&
+ ["cleared","display_authorized"].includes(image.permission.status)&&!!image.permission.reference?.trim()?image:null;
+}

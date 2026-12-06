@@ -26,12 +26,21 @@
 @media(min-width:768px) and (max-width:1279px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 @media(max-width:767px){.hero.container{width:calc(100% - 40px);margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:32px}.hero-copy{min-width:0}.hero-buttons>a{min-height:44px}}
 
-/* Homepage memories: retain the asymmetric grid and full wide architectural views. */
+/* Homepage memories: retain the asymmetric grid with filled frames and intentional focal points. */
 .gallery .gallery-item{min-width:0;display:flex;flex-direction:column}
-.gallery .home-gallery-visual{position:relative;min-height:180px;height:auto;flex:1;overflow:hidden}
-.gallery .gallery-item-0 .home-gallery-visual{min-height:380px}
+.gallery .home-gallery-visual{position:relative;min-height:0;height:auto;aspect-ratio:16/10;flex:none;overflow:hidden}
+.gallery .gallery-item-0 .home-gallery-visual{min-height:380px;aspect-ratio:auto;flex:1}
 .gallery .gallery-item figcaption strong{font-weight:500}
 .gallery .home-gallery-caption{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 html[lang=bn] .gallery .home-gallery-caption{font-size:14px;line-height:1.8}
-@media(max-width:700px){.gallery .gallery-item-0 .home-gallery-visual{min-height:0;flex:none;aspect-ratio:1600/727}.gallery .home-gallery-visual{min-height:160px}}
-@media(max-width:380px){.gallery .home-gallery-visual{min-height:0;flex:none;aspect-ratio:4/3}.gallery .gallery-item-0 .home-gallery-visual{aspect-ratio:1600/727}}
+@media(max-width:700px){.gallery .gallery-item-0 .home-gallery-visual{min-height:0;flex:none;aspect-ratio:1/1}}
+@media(max-width:380px){.gallery .home-gallery-visual{min-height:0;flex:none;aspect-ratio:4/3}.gallery .gallery-item-0 .home-gallery-visual{aspect-ratio:1/1}}
+
+/* Small sourced highlights inside the existing homepage textile copy. */
+.home-textile-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 12px;padding-top:16px;border-top:1px solid #d6dece55}
+.home-textile-highlights dt{font-size:12px;line-height:1.6;color:#d6dece}
+.home-textile-highlights dd{margin:5px 0 0;font-family:var(--serif);font-size:30px;line-height:1.3;color:var(--paper)}
+.textile-copy > p.home-textile-estimates:not(.eyebrow){font-size:12px;line-height:1.8;margin-bottom:20px}
+.home-textile-estimates a{display:inline-block;text-decoration:underline;text-underline-offset:3px;margin-inline-end:12px}
+.contribute-actions .home-contribution-archive{display:flex;width:fit-content;margin-top:16px;min-height:44px}
+html[lang=bn] .home-textile-highlights dt,html[lang=bn] .textile-copy > p.home-textile-estimates:not(.eyebrow){font-size:14px;line-height:1.8}

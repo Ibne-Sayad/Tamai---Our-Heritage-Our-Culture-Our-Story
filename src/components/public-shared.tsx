@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
 import { Arrow, Icon, SymbolIcon } from "./icon";
@@ -18,8 +19,8 @@ export function ArchiveStatusBadge({ status }: { status: ArchiveStatus }) {
  const { copy } = useLanguage();
  return <span className={`public-status status-${status}`}>{copy.public.common.status[status].label}</span>;
 }
-export function ArchiveVisual({ image, label, className = "", contain=false }: { image?: ArchiveImage; label: string; className?: string; contain?:boolean }) {
- return image ? <div className={`archive-visual ${className}`}><img src={image.src} alt={image.alt} style={contain?{objectFit:"contain"}:undefined} loading="lazy" decoding="async"/></div> : <div className={`archive-visual photo-placeholder ${className}`}><Icon kind={5}/><span>{label}</span></div>;
+export function ArchiveVisual({ image, label, className = "", contain=false, dimensions, sizes }: { image?: ArchiveImage; label: string; className?: string; contain?:boolean; dimensions?:{width:number;height:number};sizes?:string }) {
+ return image ? <div className={`archive-visual ${className}`}>{dimensions?<Image src={image.src} alt={image.alt} width={dimensions.width} height={dimensions.height} sizes={sizes} style={{width:"100%",height:"auto",objectFit:contain?"contain":"cover"}} loading="lazy"/>:<img src={image.src} alt={image.alt} style={contain?{objectFit:"contain"}:undefined} loading="lazy" decoding="async"/>}</div> : <div className={`archive-visual photo-placeholder ${className}`}><Icon kind={5}/><span>{label}</span></div>;
 }
 export function PublicCTA({ title, text, button }: { title: string; text: string; button?: string }) {
  const { copy } = useLanguage();
