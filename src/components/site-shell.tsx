@@ -1,5 +1,4 @@
 "use client";
-import {facebookProfileUrl} from "@/lib/developer-credit";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -29,8 +28,7 @@ export function Header() {
 export function Footer() {
   const { copy: t } = useLanguage();
   const pathname = usePathname();
-  const developerUrl=facebookProfileUrl(process.env.NEXT_PUBLIC_DEVELOPER_FACEBOOK_URL);
   const home = pathname === "/";
   const top = home ? "#home" : pathname === "/history" ? "#history-top" : pathname === "/culture" ? "#culture-top" : pathname === "/lungi-textile" ? "#textile-top" : pathname === "/institutions" ? "#institutions-top" : ["/people-stories", "/gallery", "/contribute"].includes(pathname) ? "#page-top" : "#main";
-  return <footer><div className="container"><div className="footer-main"><div><Wordmark/><p className="footer-tagline">{t.tagline}</p><p>{t.footerNote}</p></div><nav aria-label={t.menu}>{t.nav.slice(1).map((name, i) => <Link href={destination(i + 1)} key={name}>{name}</Link>)}</nav></div><div className="footer-bottom"><span>{t.footerPlace}</span><span>{t.footerEnd}</span><a href={top}>{t.backTop} ↑</a></div><p className="developer-credit">{t.community.developerPrefix}{developerUrl?<a href={developerUrl} target="_blank" rel="noopener noreferrer">{t.community.developerName}</a>:<span>{t.community.developerName}</span>}</p></div></footer>;
+  return <footer><div className="container"><div className="footer-main"><div><Wordmark/><p className="footer-tagline">{t.tagline}</p><p>{t.footerNote}</p></div><nav aria-label={t.menu}>{t.nav.slice(1).map((name, i) => <Link href={destination(i + 1)} key={name}>{name}</Link>)}</nav></div><div className="footer-bottom"><span>{t.footerPlace}</span><span>{t.footerEnd}</span><a href={top}>{t.backTop} ↑</a></div><div className="developer-credit"><p>{t.community.developerPrefix}<a href="https://ibnesayad.netlify.app/" target="_blank" rel="noopener noreferrer">{t.community.developerName}</a></p><div className="developer-links"><a href="https://www.facebook.com/ibne.saad21/" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" focusable="false"><path d="M14 21v-8h3l.5-4H14V7c0-1 .5-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8"/></svg>{t.community.developerFacebook}</a><a href="https://ibnesayad.netlify.app/" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="15" rx="1"/><path d="M8 6V3h8v3M3 11h18M10 11v3h4v-3"/></svg>{t.community.developerPortfolio}</a></div></div></div></footer>;
 }
