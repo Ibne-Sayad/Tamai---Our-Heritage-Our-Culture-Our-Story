@@ -62,6 +62,21 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  const proxyToken='test-only-avatar-proxy-secret-at-least-32-characters';
  await db.query("insert into private.avatar_proxy_config(secret_hash) values(encode(sha256(convert_to($1,'UTF8')),'hex'))",[proxyToken]);
  const proxyHeaders=async(token=proxyToken)=>db.query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-tamai-avatar-proxy':token})]);
+ const publishingSql=fs.readFileSync('supabase/migrations/202612060001_direct_contribution_publishing.sql','utf8');
+ const reviewOriginal=(await db.query(`select pg_get_functiondef('public.review_contribution(uuid,text,text)'::regprocedure) as definition`)).rows[0].definition;
+ const moderationSecuritySnapshot=async()=>JSON.stringify((await db.query(`select proowner,proacl,prosecdef,proconfig,
+ (select jsonb_agg(to_jsonb(p)) from pg_policies p where schemaname in ('public','storage')) as policies,
+ (select jsonb_agg(to_jsonb(g)) from information_schema.table_privileges g where table_schema='public') as grants,
+ pg_get_functiondef('private.is_reviewer()'::regprocedure) as roles,
+ pg_get_functiondef('public.published_contributions(integer)'::regprocedure) as archive
+ from pg_proc where oid='public.review_contribution(uuid,text,text)'::regprocedure`)).rows);
+ const moderationSecurityBefore=await moderationSecuritySnapshot();
+ await db.exec(reviewOriginal.replace("raise exception 'forbidden'","raise exception 'custom_forbidden'"));
+ await assert.rejects(()=>db.exec(publishingSql),/Unverified moderation body/);
+ await db.exec('rollback;');await db.exec(reviewOriginal);
+ await db.exec('grant execute on function public.review_contribution(uuid,text,text) to anon;');
+ await assert.rejects(()=>db.exec(publishingSql),/Unexpected moderation execution permissions/);
+ await db.exec('rollback;');await db.exec('revoke execute on function public.review_contribution(uuid,text,text) from anon;');
  const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',M='33333333-3333-4333-8333-333333333333';
  await db.query("insert into auth.users(id,raw_user_meta_data) values($1,$2),($3,$4),($5,$6)",[A,JSON.stringify({full_name:'Test A',profession:'Teacher',current_address:'Private test address',role:'admin'}),B,JSON.stringify({full_name:'Test B',relationship_to_tamai:'family'}),M,JSON.stringify({full_name:'Test Moderator',relationship_to_tamai:'connected'})]);
  assert.equal((await db.query('select role from public.profiles where id=$1',[A])).rows[0].role,'user');
@@ -182,10 +197,20 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await db.query('select public.review_contribution($1,$2,$3)',[id,'under_review','']);
  await deny('select public.review_contribution($1,$2,$3)',[id,'needs_changes','']);
  await db.query('select public.review_contribution($1,$2,$3)',[id,'needs_changes','Please clarify.']);
+ await as('anon');assert.equal((await db.query('select * from public.published_contributions()')).rows.length,0,'Needs-changes content remains private');
  await as('authenticated',A);await db.query('select public.save_contribution($1,$2,true)',[id,JSON.stringify({...payload,title:'Revised title'})]);
  await as('authenticated',M);
  await db.query('select public.review_contribution($1,$2,$3)',[id,'under_review','']);
- await deny('select public.review_contribution($1,$2,$3)',[id,'published','Cannot skip approval']);
+ await db.exec('reset role');
+ const evidenceBefore=JSON.stringify((await db.query('select to_jsonb(c) as contribution,(select jsonb_agg(to_jsonb(m)) from public.contribution_media m where m.contribution_id=c.id) as media from public.contributions c where id=$1',[id])).rows);
+ await db.exec(publishingSql);await db.exec(publishingSql);
+ assert.equal(await moderationSecuritySnapshot(),moderationSecurityBefore,'Publishing migration preserves owner/grants, RLS, reviewer roles and archive projection');
+ assert.equal(JSON.stringify((await db.query('select to_jsonb(c) as contribution,(select jsonb_agg(to_jsonb(m)) from public.contribution_media m where m.contribution_id=c.id) as media from public.contributions c where id=$1',[id])).rows),evidenceBefore,'Existing contribution and attachments survive reconciliation');
+ await as('authenticated',B);await deny('select public.review_contribution($1,$2,$3)',[id,'published','Unauthorized direct publishing']);
+ await as('authenticated',A);await deny('select public.review_contribution($1,$2,$3)',[id,'published','Owner cannot publish']);
+ await db.exec('reset role');await db.query("update public.profiles set role='admin' where id=$1",[A]);
+ await as('authenticated',A);await deny('select public.review_contribution($1,$2,$3)',[id,'published','Admin cannot publish own under-review contribution']);
+ await db.exec('reset role');await db.query("update public.profiles set role='user' where id=$1",[A]);
  await as('anon');assert.equal((await db.query('select * from public.published_contributions()')).rows.length,0,'Under review stays out of archive');
  await as('authenticated',M);
  await db.query('select public.review_contribution($1,$2,$3)',[id,'approved','Sources checked.']);
@@ -214,13 +239,27 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  const rejected=(await db.query('select * from public.save_contribution(null,$1,true)',[JSON.stringify(payload)])).rows[0];
  await as('authenticated',admin);
  await db.query('select public.review_contribution($1,$2,$3)',[extra.id,'under_review','']);
- await db.query('select public.review_contribution($1,$2,$3)',[extra.id,'approved','Checked']);
  await db.query('select public.review_contribution($1,$2,$3)',[extra.id,'published','Ready']);
  await db.query('select public.review_contribution($1,$2,$3)',[rejected.id,'rejected','Not verified']);
- await as('anon');assert.equal((await db.query('select * from public.published_contributions()')).rows.length,2,'Only the two published contributions appear; rejected content stays private');
+ await as('authenticated',A);
+ const direct=(await db.query('select * from public.save_contribution(null,$1,true)',[JSON.stringify(payload)])).rows[0];
+ const changes=(await db.query('select * from public.save_contribution(null,$1,true)',[JSON.stringify(payload)])).rows[0];
+ await as('authenticated',M);
+ await deny('select public.review_contribution($1,$2,$3)',[direct.id,'published','Cannot publish before review']);
+ await db.query('select public.review_contribution($1,$2,$3)',[direct.id,'under_review','']);
+ const directFinal=(await db.query('select * from public.review_contribution($1,$2,$3)',[direct.id,'published','Reviewed by moderator'])).rows[0];
+ assert.equal(directFinal.status,'published');assert(directFinal.published_at);
+ assert.equal((await db.query('select * from public.review_events where contribution_id=$1 and from_status=$2 and to_status=$3',[direct.id,'under_review','published'])).rows.length,1);
+ await deny('select public.review_contribution($1,$2,$3)',[changes.id,'needs_changes','']);
+ await db.query('select public.review_contribution($1,$2,$3)',[changes.id,'needs_changes','More source details needed']);
+ await as('authenticated',A);await db.query('select public.save_contribution($1,$2,true)',[changes.id,JSON.stringify(payload)]);
+ await as('authenticated',M);await db.query('select public.review_contribution($1,$2,$3)',[changes.id,'under_review','']);
+ await deny('select public.review_contribution($1,$2,$3)',[changes.id,'rejected','']);
+ await db.query('select public.review_contribution($1,$2,$3)',[changes.id,'rejected','Source not supported']);
+ await as('anon');assert.equal((await db.query('select * from public.published_contributions()')).rows.length,3,'Only published contributions appear; rejected content stays private');
  await as('authenticated',A);await db.query('select public.save_profile($1)',[JSON.stringify({...profile,public_profile:false})]);
  await as('anon');assert.equal((await db.query('select * from public.community_members()')).rows.length,0);
- await as('authenticated',M);assert.equal((await db.query('select * from public.review_events where contribution_id=$1',[id])).rows.length,5,'Original append-only history remains intact');assert.equal((await db.query('select * from public.review_events')).rows.length,9);
+ await as('authenticated',M);assert.equal((await db.query('select * from public.review_events where contribution_id=$1',[id])).rows.length,5,'Original append-only history remains intact');assert.equal((await db.query('select * from public.review_events')).rows.length,13);
  console.log('PASS ('+profileSetup+'): reconciliation guards, preserved data/grants/RLS, migration, role escalation rejection, private profiles, opt-in/out, ownership, draft privacy, status workflow, reviewer audit, file policies and published-only projection.');
  await db.close();
  }
