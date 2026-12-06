@@ -8,6 +8,7 @@ export type Database = { public:{
  resolve_community_avatar:{Args:{p_member_key:string};Returns:string|null};
  save_profile:{Args:{p_data:Json};Returns:Profile[]};
  save_contribution:{Args:{p_id:string|null;p_data:Json;p_submit:boolean};Returns:Contribution[]};
+ admin_publish_contribution:{Args:{p_id:string;p_notes?:string};Returns:Contribution[]};
  review_contribution:{Args:{p_id:string;p_status:string;p_notes:string};Returns:Contribution[]};
  register_media:{Args:{p_contribution:string;p_bucket:string;p_path:string;p_name:string};Returns:Media[]};
  remove_media:{Args:{p_id:string};Returns:undefined};
