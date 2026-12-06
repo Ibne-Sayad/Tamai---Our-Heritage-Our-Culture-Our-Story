@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
-import { Arrow, Icon } from "./icon";
+import { Arrow, Icon, SymbolIcon } from "./icon";
 import type { ArchiveImage, ArchiveStatus } from "@/types/archive";
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -12,7 +12,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 }
 export function PublicHero({ title, subtitle, eyebrow, art, target }: { title: string; subtitle: string; eyebrow: string; art: string; target: string }) {
  const { copy } = useLanguage();
- return <section className="container public-hero" id="page-top"><div><nav className="public-breadcrumb" aria-label={title}><Link href="/">{copy.nav[0]}</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="public-subtitle">{subtitle}</p><a href={target} className="text-link">{copy.public.common.explore}<span aria-hidden="true">↓</span></a></div><div className="public-woven-art" aria-hidden="true"><div className="public-woven-inset"/><p>{art}</p></div></section>;
+ return <section className="container public-hero" id="page-top"><div><nav className="public-breadcrumb" aria-label={title}><Link href="/">{copy.nav[0]}</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="public-subtitle">{subtitle}</p><a href={target} className="text-link">{copy.public.common.explore}<span aria-hidden="true"><SymbolIcon name="arrow-down"/></span></a></div><div className="public-woven-art" aria-hidden="true"><div className="public-woven-inset"/><p>{art}</p></div></section>;
 }
 export function ArchiveStatusBadge({ status }: { status: ArchiveStatus }) {
  const { copy } = useLanguage();

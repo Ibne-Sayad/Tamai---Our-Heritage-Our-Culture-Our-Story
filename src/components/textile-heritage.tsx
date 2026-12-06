@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
 import { SectionHeading } from "./section-heading";
-import { Arrow, Icon } from "./icon";
+import { Arrow, Icon, SymbolIcon } from "./icon";
 import { textileReferences, type TextileReference } from "@/content/textile";
 
 const chapterIds = ["identity", "generations", "making", "patterns", "people", "textile-archive"];
@@ -52,7 +52,7 @@ export function TextileHeritage() {
           <h1>{t.title}</h1>
           <p className="textile-subtitle">{t.subtitle}</p>
           <p className="textile-lead">{t.lead}</p>
-          <a href="#identity" className="text-link">{t.explore}<span aria-hidden="true">↓</span></a>
+          <a href="#identity" className="text-link">{t.explore}<span aria-hidden="true"><SymbolIcon name="arrow-down"/></span></a>
         </div>
         <figure className="textile-hero-study">
           <div className="loom-study" aria-hidden="true"><div className="loom-threads"/><div className="loom-cloth"/><div className="loom-shuttle"/><div className="loom-crossbar"/></div>
@@ -96,7 +96,7 @@ export function TextileHeritage() {
 
       <section className="container section textile-archive-wrap" id="textile-archive"><div className="contribute-section textile-contribute">
         <div><p className="eyebrow">{t.archiveLabel}</p><h2>{t.archiveTitle}</h2><p>{t.archiveText}</p><Link href="/contribute" className="button button-green">{t.archiveButton}<Arrow/></Link></div>
-        <div className="contribute-actions"><ul>{t.contributions.map(item => <li key={item}><span aria-hidden="true">＋</span>{item}</li>)}</ul><p className="textile-archive-note">{t.archiveNote}</p></div>
+        <div className="contribute-actions"><ul>{t.contributions.map(item => <li key={item}><span aria-hidden="true"><SymbolIcon name="plus"/></span>{item}</li>)}</ul><p className="textile-archive-note">{t.archiveNote}</p></div>
       </div></section>
 
       <section className="container section textile-gallery" id="textile-gallery"><SectionHeading eyebrow={t.galleryLabel} title={t.galleryTitle} text={t.galleryText}/>

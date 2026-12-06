@@ -2,7 +2,7 @@
 import { useId } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
-import { Icon } from "./icon";
+import { Icon, SymbolIcon, type SymbolName } from "./icon";
 import type { InstitutionCategory, InstitutionRecordData, InstitutionStatus } from "@/types/institution";
 
 export function InstitutionCategoryIcon({ category }: { category: InstitutionCategory }) {
@@ -17,10 +17,10 @@ export function InstitutionCategoryIcon({ category }: { category: InstitutionCat
   return <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[category]}</svg>;
 }
 
-const statusSymbols: Record<InstitutionStatus, string> = { verified: "▤", submitted: "◇", oral: "◌", review: "…" };
+const statusSymbols: Record<InstitutionStatus, SymbolName> = { verified: "document", submitted: "diamond", oral: "circle", review: "more" };
 export function InstitutionStatusBadge({ status }: { status: InstitutionStatus }) {
   const { copy } = useLanguage();
-  return <span className={`institution-status institution-status-${status}`}><span aria-hidden="true">{statusSymbols[status]}</span>{copy.institutionPage.statuses[status].label}</span>;
+  return <span className={`institution-status institution-status-${status}`}><span aria-hidden="true"><SymbolIcon name={statusSymbols[status]}/></span>{copy.institutionPage.statuses[status].label}</span>;
 }
 
 /** Omit record to render a labeled template, never an invented directory entry. */

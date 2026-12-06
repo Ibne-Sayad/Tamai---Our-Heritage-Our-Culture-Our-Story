@@ -9,4 +9,27 @@ export function Icon({ kind = 0, className = "" }: { kind?: number; className?: 
   ];
   return <svg className={className} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind % paths.length]}</svg>;
 }
-export function Arrow() { return <span aria-hidden="true">↗</span>; }
+export type SymbolName = "arrow-up-right" | "arrow-up" | "arrow-down" | "arrow-left" | "arrow-right" | "asterisk" | "diamond" | "weave" | "plus" | "close" | "menu" | "document" | "circle" | "more";
+
+/** Font-independent replacements for decorative Unicode and emoji-capable glyphs. */
+export function SymbolIcon({ name }: { name: SymbolName }) {
+  const paths: Record<SymbolName, React.ReactNode> = {
+    "arrow-up-right": <path d="M5 19 19 5M5 5h14v14"/>,
+    "arrow-up": <path d="M12 21V3M5 10l7-7 7 7"/>,
+    "arrow-down": <path d="M12 3v18M5 14l7 7 7-7"/>,
+    "arrow-left": <path d="M21 12H3m7-7-7 7 7 7"/>,
+    "arrow-right": <path d="M3 12h18m-7-7 7 7-7 7"/>,
+    asterisk: <path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/>,
+    diamond: <path d="m12 2 10 10-10 10L2 12Z"/>,
+    weave: <path d="M3 3h18v18H3ZM7 3v18M12 3v18M17 3v18M3 8h18M3 16h18"/>,
+    plus: <path d="M12 4v16M4 12h16"/>,
+    close: <path d="m5 5 14 14M5 19 19 5"/>,
+    menu: <path d="M3 5h18M3 12h18M3 19h18"/>,
+    document: <path d="M3 3h18v18H3ZM7 8h10M7 12h10M7 16h10"/>,
+    circle: <circle cx="12" cy="12" r="9" strokeDasharray="1 4"/>,
+    more: <path d="M5 12h.01M12 12h.01M19 12h.01"/>,
+  };
+  return <svg className="symbol-icon" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;
+}
+
+export function Arrow() { return <span aria-hidden="true"><SymbolIcon name="arrow-up-right"/></span>; }

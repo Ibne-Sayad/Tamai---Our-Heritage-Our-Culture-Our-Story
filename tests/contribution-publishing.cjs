@@ -8,7 +8,7 @@ function mount(locale,status='under_review',own=false,forbidden=false){
  const jsx=(type,props)=>({type,props});
  const {ReviewPanel}=load('src/components/review-panel.tsx',{
   react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{default:'a'},'next/navigation':{useRouter:()=>({refresh:()=>calls.push('refresh')})},
-  '@/types/community':domain,'./community-shared':{},'./language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale],public:{contribution:{types:['History']}}}})},
+  './icon':{SymbolIcon:'svg'},'@/types/community':domain,'./community-shared':{},'./language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale],public:{contribution:{types:['History']}}}})},
   '@/lib/supabase/client':{browserSupabase:()=>({rpc:(name,args)=>({single:async()=>{
    calls.push({name,args});return forbidden?{error:{message:'forbidden'}}:{data:{...initial,status:args.p_status},error:null};
   }})})}

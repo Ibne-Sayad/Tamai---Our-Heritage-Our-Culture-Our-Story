@@ -1,4 +1,5 @@
 "use client";
+import { SymbolIcon } from "./icon";
 import {useEffect,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {PublicShell} from "./public-shared";
@@ -13,7 +14,7 @@ export function PrivateMedia({bucket,path,label,image=false}:{bucket:string;path
  const [url,setUrl]=useState("");const [failed,setFailed]=useState(false);const{copy}=useLanguage();
  useEffect(()=>{let active=true;setUrl("");setFailed(false);async function sign(){try{const c=browserSupabase();if(!c)return;const {data,error}=await c.storage.from(bucket).createSignedUrl(path,60);if(active){setUrl(data?.signedUrl??"");setFailed(!!error);}}catch{if(active)setFailed(true);}}void sign();const timer=setInterval(()=>void sign(),45000);return()=>{active=false;clearInterval(timer);};},[bucket,path]);
  if(!url)return <span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
- return image?<img className="community-image" src={url} alt={label} loading="lazy"/>:<a href={url} target="_blank" rel="noopener noreferrer" className="text-link">{label} ↗</a>;
+ return image?<img className="community-image" src={url} alt={label} loading="lazy"/>:<a href={url} target="_blank" rel="noopener noreferrer" className="text-link">{label} <SymbolIcon name="arrow-up-right"/></a>;
 }
 
 // Fetch only opaque same-origin references. Blob URLs never disclose Storage URLs.
