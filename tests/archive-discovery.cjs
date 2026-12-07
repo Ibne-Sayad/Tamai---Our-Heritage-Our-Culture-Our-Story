@@ -62,6 +62,7 @@ function mount(locale,component='PublishedArchive',props={}){
  let path='private-owner/contribution/image.webp',rpcError=null,blob=new Blob(['image bytes'],{type:'image/webp'}),calls=0;
  const secret='test-only-archive-server-secret-at-least-32-characters',env={COMMUNITY_AVATAR_PROXY_SECRET:secret};
  const route=load('src/app/api/community/contributions/[id]/images/[image]/route.ts',{
+  '@/lib/image-thumbnail':{thumbnailWidth:()=>undefined,imageThumbnail:()=>{throw Error('Unexpected thumbnail');}},
   '@/lib/supabase/server':{serverSupabase:async headers=>{
    calls++;assert.equal(headers['x-tamai-avatar-proxy'],secret);
    return{rpc:async(name,args)=>{assert.equal(name,'resolve_published_image');assert.deepEqual(JSON.parse(JSON.stringify(args)),{p_contribution:id,p_image:image});return{data:path,error:rpcError};},storage:{from:bucket=>{assert.equal(bucket,'contribution-images');return{download:async original=>{assert.equal(original,path);return{data:blob,error:null};}};}}};
@@ -80,7 +81,7 @@ function mount(locale,component='PublishedArchive',props={}){
  let detail=entry;
  const server=load('src/app/archive/[id]/page.tsx',{
   'next/navigation':{notFound(){throw Error('not_found');}},
-  '@/lib/supabase/server':{serverSupabase:async()=>({rpc:(name,args)=>{assert.equal(name,'published_archive');assert.equal(args.p_id,id);return{maybeSingle:async()=>({data:detail,error:null})};}})},
+  '@/lib/public-discovery':{publicArchive:async key=>{assert.equal(key,id);return {state:'ready',rows:detail?[detail]:[]};}},'@/lib/site':{pageMetadata:()=>({})},'@/lib/seo':{seoLocale:async()=>'bn'},'@/content/seo':{publicSeo:{}},
   '@/components/community-shared':{CommunityGate:()=>null},'@/components/published-archive':{PublishedDetail:()=>null},
  });
  const page=await server.default({params:Promise.resolve({id})});assert.equal(page.props.entry,entry);

@@ -19,3 +19,5 @@ export function reviewTransitions(status:ContributionStatus):ContributionStatus[
 export interface PublishedArchiveEntry extends PublishedContribution {contributor_name:string;image_id:string|null;}
 
 export interface PublicMember extends Member {optional_info?:PublicProfileInfo;}
+
+export type FeaturedMember=Pick<Member,"member_key"|"full_name"|"avatar_url"|"para"|"para_bn">&{is_admin:boolean};

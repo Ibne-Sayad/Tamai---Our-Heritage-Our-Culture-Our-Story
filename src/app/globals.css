@@ -35,7 +35,7 @@ p { line-height: 1.85; }
 .brand-mark i:nth-child(2) { background: var(--green); }
 .brand-mark::after { content: ""; position: absolute; inset: 0 -3px; background: repeating-linear-gradient(0deg, transparent 0 6px, var(--paper) 6px 8px, #aa694a 8px 10px, transparent 10px 14px); }
 .brand-dot { color: var(--terracotta); }
-.desktop-nav { display: flex; align-items: center; gap: 19px; margin-left: auto; font-size: 12px; font-weight: 500; }
+.desktop-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 19px; min-width: 0; margin-left: auto; font-size: 12px; font-weight: 500; }
 .desktop-nav a { padding-block: 10px; white-space: nowrap; }
 .desktop-nav a:hover,.desktop-nav .current { color: var(--terracotta); }
 .desktop-nav .current { border-bottom: 3px double var(--terracotta); }

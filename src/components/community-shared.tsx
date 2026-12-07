@@ -5,7 +5,7 @@ import Link from "next/link";
 import {PublicShell} from "./public-shared";
 import {useLanguage} from "./language-provider";
 import {browserSupabase} from "@/lib/supabase/client";
-export function CommunityPage({title,intro,children}:{title:string;intro?:string;children:ReactNode}){
+export function CommunityPage({title,intro,children}:{title:ReactNode;intro?:string;children:ReactNode}){
  return <PublicShell><section className="container community-page section"><p className="eyebrow">TAMAI · <span lang="bn">তামাই</span></p><h1>{title}</h1>{intro&&<p className="community-lead">{intro}</p>}{children}</section></PublicShell>;
 }
 export function CommunityGate({state}:{state:"setup"|"error"|"forbidden"}){const {copy}=useLanguage();const t=copy.community;return <CommunityPage title={t.account}><p role="status" className="public-notice">{t[state]}</p><Link className="text-link" href="/">{copy.nav[0]}</Link></CommunityPage>;}

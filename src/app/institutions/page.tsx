@@ -1,6 +1,6 @@
-import { pageMetadata } from "@/lib/site";
+import {publicPageMetadata} from "@/lib/seo";
 import { InstitutionsPage } from "@/components/institutions-page";
 import "./institutions.css";
 
-export const metadata = pageMetadata("/institutions", "Institutions of Tamai — Community Directory & Archive", "A bilingual directory foundation for Tamai’s educational, religious, commercial, cultural and public service institutions, with sourced records to follow.");
+export const generateMetadata=()=>publicPageMetadata("/institutions");
 export default function Page() { return <InstitutionsPage/>; }

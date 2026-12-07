@@ -1,14 +1,15 @@
 "use client";
+import {AdminBadge} from "./admin-badge";
 import Link from "next/link";
 import {optionalTextFields,safeProfileUrl} from "@/lib/profile-details";
 import type {PublicMember} from "@/types/community";
 import {memberInitials} from "@/lib/member-initials";
 import {useLanguage} from "./language-provider";
 import {CommunityPage,PublicAvatar} from "./community-shared";
-export function PublicMemberProfile({member,state="missing"}:{member?:PublicMember;state?:"missing"|"setup"|"error"}){
+export function PublicMemberProfile({member,state="missing",isAdmin=false}:{member?:PublicMember;isAdmin?:boolean;state?:"missing"|"setup"|"error"}){
  const{copy,locale}=useLanguage();const t=copy.community;
  const fallback=member?<span className="directory-initials" aria-hidden="true">{memberInitials(member.full_name,locale)}</span>:null;
- return <CommunityPage title={member?.full_name??t.publicProfile}>
+ return <CommunityPage title={member?<>{member.full_name}<AdminBadge verified={isAdmin===true}/></>:t.publicProfile}>
   <div className="member-directory public-member-profile">
    <Link href="/community" className="text-link">{t.backToCommunity}</Link>
    {member?<article className="public-member-details">

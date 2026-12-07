@@ -1,3 +1,4 @@
+import {optimizedEditorialMedia} from "./editorial-media";
 import type {Locale} from "./translations";
 import {historyReferences,historyTimeline,historyTranslations} from "./history";
 import {textileReferences,textileTranslations} from "./textile";
@@ -14,7 +15,7 @@ export interface EditorialContent {
 }
 export interface EditorialImage {
  id:string;pages:EditorialPage[];category:"historical"|"textile"|"village"|"institutions"|"culture"|"people"|"documents";
- src:string;originalSrc?:string;fit?:"cover"|"contain";position?:string;width:number;height:number;title:Bilingual;description:Bilingual;caption:Bilingual;
+ src:string;blurDataURL?:string;originalSrc?:string;fit?:"cover"|"contain";position?:string;width:number;height:number;title:Bilingual;description:Bilingual;caption:Bilingual;
  photographer:string|null;source:EditorialSource|null;date:string|null;
  authenticity:"original_photograph"|"ai_assisted_illustration"|"illustration"|"ai_modified_image"|"unknown";
  permission:{status:"pending"|"cleared"|"project_approved_illustration"|"display_authorized";reference:string|null};
@@ -42,7 +43,8 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-old-tamai",
   "category": "historical",
-  "src": "/Old Tamai Flood Heritage Montage.png",
+  "src": optimizedEditorialMedia.oldTamai.src,
+  "blurDataURL": optimizedEditorialMedia.oldTamai.blurDataURL,
   "originalSrc": "/Old Tamai Flood Heritage Montage.png",
   "width": 1254,
   "height": 1254,
@@ -83,7 +85,8 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-weaving-looms",
   "category": "textile",
-  "src": "/tamai-weaving-looms.webp",
+  "src": optimizedEditorialMedia.weaving.src,
+  "blurDataURL": optimizedEditorialMedia.weaving.blurDataURL,
   "originalSrc": "/Traditional Powerloom Factory Aisle.png",
   "width": 1542,
   "height": 1020,
@@ -123,7 +126,8 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-village-life",
   "category": "village",
-  "src": "/tamai-village-yarn-drying.webp",
+  "src": optimizedEditorialMedia.village.src,
+  "blurDataURL": optimizedEditorialMedia.village.blurDataURL,
   "originalSrc": "/Vibrant Yarn Drying in a Bangladeshi Village.png",
   "width": 1448,
   "height": 1086,
@@ -163,7 +167,8 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-institutions",
   "category": "institutions",
-  "src": "/tamai-qawmi-madrasa-institutions.webp",
+  "src": optimizedEditorialMedia.institutions.src,
+  "blurDataURL": optimizedEditorialMedia.institutions.blurDataURL,
   "originalSrc": "/tamai-qawmi-madrasa-institutions.webp",
   "width": 960,
   "height": 541,
@@ -203,7 +208,8 @@ export const homepageGalleryImages:EditorialImage[]=[
  {
   "id": "homepage-cultural-events",
   "category": "culture",
-  "src": "/tamai-school-cultural-festival.webp",
+  "src": optimizedEditorialMedia.culture.src,
+  "blurDataURL": optimizedEditorialMedia.culture.blurDataURL,
   "originalSrc": "/Vibrant School Cultural Festival प्रदर्शन.png",
   "width": 1448,
   "height": 1086,
@@ -243,7 +249,7 @@ export const homepageGalleryImages:EditorialImage[]=[
 ];
 export const editorialImages:EditorialImage[]=[{
  id:"tamai-landmark-collage",pages:["home"],category:"village",
- src:"/Tamai Landmark Vintage Textile Collage.png",width:1536,height:1024,
+ src:optimizedEditorialMedia.landmark.src,originalSrc:"/Tamai Landmark Vintage Textile Collage.png",width:1536,height:1024,
  title:{en:communityTranslations.en.landmarkTitle,bn:communityTranslations.bn.landmarkTitle},
  description:{en:communityTranslations.en.landmarkAlt+" "+communityTranslations.en.landmarkDisclosure,bn:communityTranslations.bn.landmarkAlt+" "+communityTranslations.bn.landmarkDisclosure},
  caption:{en:communityTranslations.en.landmarkDisclosure,bn:communityTranslations.bn.landmarkDisclosure},

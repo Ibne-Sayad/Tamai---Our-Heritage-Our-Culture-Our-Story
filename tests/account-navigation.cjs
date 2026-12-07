@@ -3,7 +3,7 @@ function load(path,requires,globals={}){const exports={};vm.runInNewContext(ts.t
 const {communityTranslations}=load('src/content/community.ts',{});
 function mount(locale,role=null){
  const state=[],effects=[],pending=[],listeners={};let cursor=0,effectCursor=0,tree,fail=false,loading=false;
- const auth={user:role?{id:'private-owner-id',email:'private@example.invalid'}:null,profile:role?{role,full_name:'Member Name',current_address:'PRIVATE ADDRESS',avatar_url:'private-owner-id/avatar.webp'}:null};
+ const auth={user:role?{id:'private-owner-id',email:'private@example.invalid'}:null,profile:role?{id:'private-owner-id',role,full_name:'Member Name',current_address:'PRIVATE ADDRESS',avatar_url:'private-owner-id/avatar.webp'}:null};
  const calls=[];const document={activeElement:null,addEventListener:(name,fn)=>{listeners[name]=fn;},removeEventListener:name=>{delete listeners[name];}};
  function nodes(node){if(!node||typeof node!=='object')return[];if(Array.isArray(node))return node.flatMap(nodes);return[node,...nodes(node.props?.children)];}
  const react={
@@ -12,10 +12,10 @@ function mount(locale,role=null){
   useEffect(fn,deps){const i=effectCursor++;if(!effects[i]||deps.some((d,j)=>d!==effects[i].deps[j])){effects[i]?.cleanup?.();effects[i]={deps};pending.push(()=>{effects[i].cleanup=fn();});}}
  };
  const jsx=(type,props)=>({type,props});
- const {AccountNavigation}=load('src/components/account-navigation.tsx',{
+ const {AccountNavigation}=load('src/components/account-navigation.tsx',{'./admin-badge':{AdminBadge:()=>null},'@/content/community-feature':load('src/content/community-feature.ts',{}),
   react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{default:'a'},
   'next/navigation':{usePathname:()=>'/community',useRouter:()=>({replace:path=>calls.push(path),refresh:()=>calls.push('router.refresh')})},
-  './language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale]}})},
+  './language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale]},locale})},
   './auth-provider':{useAuth:()=>({...auth,loading,refresh:async()=>calls.push('auth.refresh')})},
   '@/types/community':{isReviewer:r=>r==='admin'||r==='moderator'},
   '@/lib/supabase/client':{browserSupabase:()=>({auth:{signOut:async()=>{calls.push('signOut');return{error:fail?new Error('offline'):null};}}})}

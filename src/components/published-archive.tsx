@@ -10,12 +10,13 @@ import {SectionHeading} from "./section-heading";
 import {Arrow} from "./icon";
 
 type Category=typeof contributionTypes[number];
-function usePublished(search:string,type:string,page:number,imagesOnly=false){
- const[rows,setRows]=useState<PublishedArchiveEntry[]>([]);
- const[loading,setLoading]=useState(true),[error,setError]=useState(false);
+function usePublished(search:string,type:string,page:number,imagesOnly=false,initialRows?:PublishedArchiveEntry[]){
+ const[rows,setRows]=useState<PublishedArchiveEntry[]>(initialRows??[]);
+ const[loading,setLoading]=useState(initialRows===undefined),[error,setError]=useState(false);
  const configured=!!browserSupabase();
  useEffect(()=>{
   let active=true;const client=browserSupabase();
+  if(initialRows!==undefined&&!search&&!type&&page===0){setRows(initialRows);setError(false);setLoading(false);return;}
   if(!client){setLoading(false);return;}
   setLoading(true);setError(false);
   void(async()=>{try{
@@ -25,7 +26,7 @@ function usePublished(search:string,type:string,page:number,imagesOnly=false){
   }catch{if(active){setRows([]);setError(true);}}
   finally{if(active)setLoading(false);}})();
   return()=>{active=false;};
- },[search,type,page,imagesOnly]);
+ },[search,type,page,imagesOnly,initialRows]);
  return{rows,loading,error,configured};
 }
 function PublishedFacts({entry}:{entry:PublishedArchiveEntry}){
@@ -39,7 +40,8 @@ function PublishedFacts({entry}:{entry:PublishedArchiveEntry}){
 }
 function PublishedImage({entry}:{entry:PublishedArchiveEntry}){
  const[failed,setFailed]=useState(false);
- return entry.image_id&&!failed?<Image className="published-image" src={`/api/community/contributions/${entry.id}/images/${entry.image_id}`} alt={entry.title} width={800} height={500} unoptimized onError={()=>setFailed(true)}/>:null;
+ const src=`/api/community/contributions/${entry.id}/images/${entry.image_id}`;
+ return entry.image_id&&!failed?<picture><source srcSet={`${src}?w=320 320w, ${src}?w=640 640w, ${src}?w=960 960w`} sizes="(max-width: 600px) calc(100vw - 74px), (max-width: 900px) 45vw, 400px"/><Image className="published-image" src={`${src}?w=640`} alt={entry.title} width={800} height={500} style={{aspectRatio:"8 / 5"}} loading="lazy" decoding="async" unoptimized onError={()=>setFailed(true)}/></picture>:null;
 }
 export function PublishedCards({rows}:{rows:PublishedArchiveEntry[]}){
  const{copy}=useLanguage();
@@ -58,11 +60,11 @@ export function PublishedSection({category,imagesOnly=false}:{category?:Category
   <Link href="/archive" className="text-link">{t.viewArchive}<Arrow/></Link>
  </section>;
 }
-export function PublishedArchive(){
+export function PublishedArchive({initialRows}:{initialRows?:PublishedArchiveEntry[]}={}){
  const{copy}=useLanguage();const t=copy.community;
  const[search,setSearch]=useState(""),[type,setType]=useState("");
  const[query,setQuery]=useState({search:"",type:""}),[page,setPage]=useState(0);
- const{rows,loading,error,configured}=usePublished(query.search,query.type,page);
+ const{rows,loading,error,configured}=usePublished(query.search,query.type,page,false,initialRows);
  return <CommunityPage title={t.archive} intro={t.publishedIntro}>
   <p className="community-help">{t.originalLanguageNote}</p>
   <form className="community-filters archive-filters" onSubmit={event=>{event.preventDefault();setPage(0);setQuery({search:search.trim(),type});}}>

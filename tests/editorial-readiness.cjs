@@ -4,6 +4,7 @@ const cache={};let locale='en',translations;
 function load(file){
  file=path.resolve(file);if(cache[file])return cache[file];const exports={};cache[file]=exports;
  const req=id=>{
+  if(id==='./auth-provider')return {useAuth:()=>({user:null,loading:false})};
   if(id==='./language-provider')return{useLanguage:()=>({locale,copy:translations[locale]})};
   if(id==='./site-shell')return{Header:()=>null,Footer:()=>null};
   if(id==='@/lib/supabase/client')return{browserSupabase:()=>null};
@@ -26,7 +27,7 @@ assert.equal(registry.homepageGalleryImages.length,5);
 for(const image of registry.homepageGalleryImages){
  assert.equal(image.fit,'cover');assert(image.position);assert.equal(image.authenticity,image.id==='homepage-old-tamai'?'ai_assisted_illustration':'ai_modified_image');assert.equal(image.permission.status,'display_authorized');
  assert(fs.existsSync(path.join('public',image.src)));assert(fs.existsSync(path.join('public',image.originalSrc)));
- const data=fs.readFileSync(path.join('public',image.src));if(image.id==='homepage-old-tamai'){assert.equal(image.src,'/Old Tamai Flood Heritage Montage.png');assert.equal(data.toString('hex',0,8),'89504e470d0a1a0a');assert.equal(data.readUInt32BE(16),image.width);assert.equal(data.readUInt32BE(20),image.height);}else{assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');}
+ const data=fs.readFileSync(path.join('public',image.src));assert.match(image.src,/^\/media\/[a-z]+\.[a-f0-9]{12}\.webp$/);assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');if(image.id==='homepage-old-tamai'){assert.equal(image.originalSrc,'/Old Tamai Flood Heritage Montage.png');const original=fs.readFileSync(path.join('public',image.originalSrc));assert.equal(original.toString('hex',0,8),'89504e470d0a1a0a');assert.equal(original.readUInt32BE(16),image.width);assert.equal(original.readUInt32BE(20),image.height);}
  for(const locale of ['en','bn'])assert(image.title[locale]&&image.caption[locale]&&image.description[locale]);
  assert(!registry.isPublicEditorialPhotograph(image));
 }
@@ -45,7 +46,7 @@ const {EditorialPhotograph}=load('src/components/editorial-photograph.tsx');
 for(locale of ['en','bn']){
  const t=translations[locale];
  const render=(file,name)=>renderToStaticMarkup(React.createElement(load('src/components/'+file+'.tsx')[name]));
- const home=render('home','Home');assert(home.includes(t.institutionPage.categories.education.title)||home.includes(t.institutions[0]));assert(home.includes(load('src/content/institutions.ts').institutionNames.commerce[0][locale]));assert(!home.includes('Directory coming soon'));assert.equal((home.match(/src="\/Tamai Landmark Vintage Textile Collage.png"/g)||[]).length,1);
+ const home=render('home','Home');assert(home.includes(t.institutionPage.categories.education.title)||home.includes(t.institutions[0]));assert(home.includes(load('src/content/institutions.ts').institutionNames.commerce[0][locale]));assert(!home.includes('Directory coming soon'));assert.equal(home.split('src="'+registry.editorialImages[0].src+'"').length-1,1);
  const homeGallery=home.slice(home.indexOf('id="gallery"'));assert.equal((homeGallery.match(/home-gallery-visual/g)||[]).length,5);
  for(const image of registry.homepageGalleryImages){assert(homeGallery.includes('src="'+image.src+'"'));assert(homeGallery.includes(image.caption[locale]));assert(homeGallery.includes(image.description[locale]));}
  assert.equal(homeGallery.split(t.galleryImageDisclosure).length-1,1);assert.equal((homeGallery.match(/object-fit:cover/g)||[]).length,5);assert.equal((homeGallery.match(/aria-describedby="home-gallery-provenance"/g)||[]).length,5);assert(!homeGallery.includes("home-gallery-image-note"));assert(!homeGallery.includes('Awaiting community photographs'));

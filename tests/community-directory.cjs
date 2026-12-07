@@ -7,18 +7,22 @@ function nodes(tree){if(!tree||typeof tree!=='object')return [];if(Array.isArray
 (async()=>{
  for(const locale of ['en','bn']){
   const t=translations[locale],state=[],deps=[],cleanups=[],pending=[];let cursor=0,effectCursor=0,tree;
-  const calls=[],requests=[];
-  const client={from:table=>{assert.equal(table,'paras','Never fetch member tables');return {select:()=>({eq:()=>({order:async()=>({data:[],error:null})})})};},rpc:(name,args)=>{assert.equal(name,'community_directory');calls.push(args);return new Promise((resolve,reject)=>requests.push({resolve,reject}));}};
+  const calls=[],requests=[],badgeCalls=[];
+  const badge=load('src/components/admin-badge.tsx',{'react/jsx-runtime':jsx,'./language-provider':{useLanguage:()=>({locale})},'@/content/community-feature':load('src/content/community-feature.ts',{})});
+  const client={from:table=>{assert.equal(table,'paras','Never fetch member tables');return {select:()=>({eq:()=>({order:async()=>({data:[],error:null})})})};},rpc:(name,args)=>{if(name==='public_member_badges'){badgeCalls.push(args.p_member_keys);return Promise.resolve({data:[{member_key:'0'.repeat(32),is_admin:true},{member_key:'1'.padStart(32,'0'),is_admin:'true'},{member_key:'f'.repeat(32),is_admin:true}],error:null});}assert.equal(name,'community_directory');calls.push(args);return new Promise((resolve,reject)=>requests.push({resolve,reject}));}};
   const hooks={useState:initial=>{const i=cursor++;if(!(i in state))state[i]=initial;return [state[i],value=>state[i]=typeof value==='function'?value(state[i]):value];},useEffect:(fn,next)=>{const i=effectCursor++;if(!deps[i]||next.some((v,j)=>v!==deps[i][j])){deps[i]=next;pending.push(()=>{cleanups[i]?.();cleanups[i]=fn();});}}};
   const shared={CommunityPage:({children})=>jsx.jsx('main',{children}),Pagination:()=>null,PublicAvatar:({fallback})=>fallback};
-  const Component=load('src/components/community-directory.tsx',{'react':hooks,'react/jsx-runtime':jsx,'next/link':{default:({children,prefetch,...props})=>jsx.jsx('a',{...props,children})},'@/lib/member-initials':load('src/lib/member-initials.ts',{}),'@/lib/supabase/client':{browserSupabase:()=>client},'@/types/community':{relationships:['born','family','lived','current','connected']},'@/lib/paras':{sortedParas:p=>p},'./language-provider':{useLanguage:()=>({copy:{community:t},locale})},'./community-shared':shared}).CommunityDirectory;
+  const Component=load('src/components/community-directory.tsx',{'./admin-badge':badge,'@/lib/member-badges':load('src/lib/member-badges.ts',{}),'react':hooks,'react/jsx-runtime':jsx,'next/link':{default:({children,prefetch,...props})=>jsx.jsx('a',{...props,children})},'@/lib/member-initials':load('src/lib/member-initials.ts',{}),'@/lib/supabase/client':{browserSupabase:()=>client},'@/types/community':{relationships:['born','family','lived','current','connected']},'@/lib/paras':{sortedParas:p=>p},'./language-provider':{useLanguage:()=>({copy:{community:t},locale})},'./community-shared':shared}).CommunityDirectory;
   function render(){cursor=0;effectCursor=0;tree=Component();while(pending.length)pending.shift()();return nodes(tree);}
   async function settle(){await new Promise(resolve=>setImmediate(resolve));return render();}
   let all=render();assert(all.some(n=>n.props?.role==='status'&&n.props.children===t.loading));
-  const member=i=>({member_key:String(i),full_name:locale==='bn'?'\u09b0\u09b9\u09bf\u09ae \u0986\u09b2\u09c0':'Fixture Member '+i,avatar_url:null,para:'Fixture Para',para_bn:'\u09aa\u09be\u09dc\u09be',school:'Fixture School',current_city:'Fixture City',current_country:'Fixture Country',relationship_to_tamai:'born',join_year:2026});
+  const member=i=>({member_key:String(i).padStart(32,'0'),role:'admin',is_admin:true,full_name:locale==='bn'?'\u09b0\u09b9\u09bf\u09ae \u0986\u09b2\u09c0':'Fixture Member '+i,avatar_url:null,para:'Fixture Para',para_bn:'\u09aa\u09be\u09dc\u09be',school:'Fixture School',current_city:'Fixture City',current_country:'Fixture Country',relationship_to_tamai:'born',join_year:2026});
   requests.shift().resolve({data:Array.from({length:13},(_,i)=>member(i)),error:null});all=await settle();
   assert.equal(all.filter(n=>n.type==='article').length,12);assert.equal(all.filter(n=>n.props?.className==='directory-profile-link').length,12);assert(all.find(n=>n.type===shared.Pagination).props.hasNext);
   assert.equal(all.filter(n=>n.props?.className==='directory-initials').length,12,'Initials appear without avatar');
+  assert.equal(badgeCalls[0].length,12,'Do not look up the pagination sentinel');
+  const articles=all.filter(n=>n.type==='article');
+  articles.forEach((article,i)=>assert.equal((renderToStaticMarkup(article).match(/class="community-admin-badge"/g)||[]).length,i===0?1:0,'Only the verified RPC boolean grants a badge'));
   const html=renderToStaticMarkup(tree);assert(html.includes(t.currentLocation));assert(!html.includes('undefined'));assert(!html.includes('PRIVATE'));
   const toggle=all.find(n=>n.props?.['aria-controls']==='member-filter-options');assert.equal(toggle.props['aria-expanded'],false);toggle.props.onClick();all=render();assert.equal(all.find(n=>n.props?.id==='member-filter-options').props.hidden,false);
   for(const [field,value] of [['school','Fixture'],['city','City'],['country','Country']]){

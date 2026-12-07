@@ -1,4 +1,6 @@
 "use client";
+import {AdminBadge} from "./admin-badge";
+import {publicAdminKeys} from "@/lib/member-badges";
 import Link from "next/link";
 import {memberInitials} from "@/lib/member-initials";
 import {useEffect,useState} from "react";
@@ -19,6 +21,7 @@ export function CommunityDirectory(){
  const[query,setQuery]=useState(emptyFilters);
  const[page,setPage]=useState(0);
  const[rows,setRows]=useState<Member[]>([]);
+ const[adminKeys,setAdminKeys]=useState<Set<string>>(new Set());
  const[loading,setLoading]=useState(true);
  const[error,setError]=useState(false);
  const[retry,setRetry]=useState(0);
@@ -39,7 +42,8 @@ export function CommunityDirectory(){
   void(async()=>{try{
    const{data,error}=await c.rpc("community_directory",{p_search:query.search.trim(),p_para:query.para,p_school:query.school.trim(),p_city:query.city.trim(),p_country:query.country.trim(),p_relationship:query.relationship,p_page:page});
    if(error)throw error;
-   if(active)setRows(data??[]);
+   const badges=await publicAdminKeys(c,(data??[]).slice(0,pageSize).map(member=>member.member_key));
+   if(active){setRows(data??[]);setAdminKeys(badges);}
   }catch{if(active)setError(true);}finally{if(active)setLoading(false);}})();
   return()=>{active=false;};
  },[query,page,retry]);
@@ -70,7 +74,7 @@ export function CommunityDirectory(){
      <div className="community-member-grid">{rows.slice(0,pageSize).map(m=>{
       const fallback=<span className="directory-initials" aria-hidden="true">{memberInitials(m.full_name,locale)}</span>;
       return <article key={m.member_key}>
-       <div className="directory-member-heading"><div className="directory-avatar">{m.avatar_url?<PublicAvatar src={m.avatar_url} label={m.full_name} fallback={fallback}/>:fallback}</div><div><h2><Link href={`/community/${m.member_key}`} prefetch={false}>{m.full_name}</Link></h2><p>{t.relationships[m.relationship_to_tamai]}</p></div></div>
+       <div className="directory-member-heading"><div className="directory-avatar">{m.avatar_url?<PublicAvatar src={m.avatar_url} label={m.full_name} fallback={fallback}/>:fallback}</div><div><h2><Link href={`/community/${m.member_key}`} prefetch={false}>{m.full_name}</Link><AdminBadge verified={adminKeys.has(m.member_key)}/></h2><p>{t.relationships[m.relationship_to_tamai]}</p></div></div>
        <dl>{[[t.para,locale==="bn"?m.para_bn:m.para],[t.schoolFilter,m.school],[t.currentLocation,[m.current_city,m.current_country].filter(Boolean).join(", ")]].filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <Link className="directory-profile-link" href={`/community/${m.member_key}`} prefetch={false} aria-label={`${t.viewProfile}: ${m.full_name}`}>{t.viewProfile}</Link>
      </article>;

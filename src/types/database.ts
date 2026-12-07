@@ -1,10 +1,20 @@
+import type {FeaturedMember} from "./community";
+import type {Announcement,AnnouncementEvent,PublicAnnouncement,AnnouncementInformation} from "./announcements";
 import type { Profile,PublicMember,Para,Contribution,Media,Member,PublishedContribution,PublishedArchiveEntry,ReviewEvent } from "./community";
 export type Json = string|number|boolean|null|{[key:string]:Json|undefined}|Json[];
 type Table<T> = {Row:{[K in keyof T]:T[K]};Insert:never;Update:never;Relationships:[]};
 export type Database = { public:{
- Tables:{contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
+ Tables:{announcements:Table<Announcement>;announcement_events:Table<AnnouncementEvent>;contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
+ public_member_badges:{Args:{p_member_keys:string[]};Returns:{member_key:string;is_admin:boolean}[]};
+ featured_community_members:{Args:Record<string,never>;Returns:FeaturedMember[]};
+ public_announcement_information:{Args:{p_id:string};Returns:AnnouncementInformation[]};
+ resolve_announcement_photo:{Args:{p_id:string};Returns:string|null};
+ public_announcements:{Args:{p_page?:number;p_id?:string;p_limit?:number;p_category?:string;p_pinned?:boolean};Returns:PublicAnnouncement[]};
+ save_announcement:{Args:{p_id:string|null;p_data:Json;p_submit?:boolean;p_updated_at?:string};Returns:Announcement[]};
+ review_announcement:{Args:{p_id:string;p_status:string;p_notes?:string};Returns:Announcement[]};
+ pin_announcement:{Args:{p_id:string;p_pinned:boolean};Returns:Announcement[]};
  public_member_profile_details:{Args:{p_member_key:string};Returns:PublicMember[]};
  public_member_profile:{Args:{p_member_key:string};Returns:Member[]};
  resolve_community_avatar:{Args:{p_member_key:string};Returns:string|null};

@@ -110,7 +110,7 @@ export function HistoryPage() {
             <div><dt>{credits.source}</dt><dd>{image?.source?.title[locale]??credits.unknown}</dd></div>
             <div><dt>{credits.permission}</dt><dd>{image?memories.permission:memories.permissionPending}</dd></div>
           </dl><p className="history-note">{historyFloodMemory.originalsRetainedPrivately?memories.originals:memories.originalsPending}</p>
-        </div>{image?<figure className="history-memory-figure"><ArchiveVisual image={{src:image.src,alt:image.description[locale]+" "+memories.reconstructionLabel}} label={memories.title} contain dimensions={{width:image.width,height:image.height}} sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1340px) 45vw, 600px"/><figcaption><p>{memories.reconstructionLabel}</p><a className="text-link" href={image.src} target="_blank" rel="noopener noreferrer">{memories.view}<Arrow/></a></figcaption></figure>:<p className="history-note">{memories.permissionPending}</p>}</div>
+        </div>{image?<figure className="history-memory-figure"><ArchiveVisual image={{src:image.src,alt:image.description[locale]+" "+memories.reconstructionLabel}} label={memories.title} contain dimensions={{width:image.width,height:image.height}} sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1340px) 45vw, 600px"/><figcaption><p>{memories.reconstructionLabel}</p><a className="text-link" href={image.originalSrc??image.src} target="_blank" rel="noopener noreferrer">{memories.view}<Arrow/></a></figcaption></figure>:<p className="history-note">{memories.permissionPending}</p>}</div>
       </section>
 
       <section className="history-sources-section section" id="history-sources"><div className="container">
