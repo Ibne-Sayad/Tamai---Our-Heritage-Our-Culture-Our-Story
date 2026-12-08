@@ -250,3 +250,7 @@ After resolving the foundation checks above, subsequent phases must verify:
 8. Anonymous archive access reveals only published content and public fields.
 
 The earlier audit found missing profile columns; that finding is historical. Subsequent owner-reported profile and avatar corrections are recorded at the top of this document. The current release checks do not independently verify hosted schema, email delivery or authenticated end-to-end workflows.
+
+Announcement archiving, emergency unpublishing and private removal requests have a separate [manual migration, scheduler and verification guide](ANNOUNCEMENT-LIFECYCLE.md). Migration `202612070004` and its optional cron schedule have not been applied automatically.
+
+Bilingual policies and private contact requests: see [manual setup and operator checklist](POLICIES-CONTACT.md). The new contact migration `202612070005` requires the preceding announcement lifecycle migration and is not applied automatically.

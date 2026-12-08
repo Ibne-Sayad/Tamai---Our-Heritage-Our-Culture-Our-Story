@@ -9,6 +9,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import "./community.css";
 import "./community-feature.css";
 import "./announcements.css";
+import "./policies.css";
 import "./mobile.css";
 import "./v2.css";
 import { LanguageProvider } from "@/components/language-provider";

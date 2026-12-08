@@ -21,6 +21,14 @@
 .announcement-detail{margin-top:24px}
 .announcement-photo{display:block;width:100%;max-width:900px;height:auto;max-height:650px;object-fit:contain;margin-block:20px}
 .announcement-editor input{max-width:100%;min-width:0}
+.announcement-lifecycle,.announcement-archive-settings{max-width:900px;margin-block:24px}
+.announcement-lifecycle dialog{width:min(650px,calc(100vw - 32px));max-height:85dvh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:24px;margin:auto}
+.announcement-lifecycle dialog::backdrop{background:#24483c70}
+.announcement-lifecycle dialog h2{font-size:30px;margin:0 0 18px}
+.announcement-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:20px}
+.announcement-archive-settings form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:15px}
+.announcement-archive-settings input{max-width:140px}
+@media(max-width:600px){.announcement-schedule{grid-template-columns:minmax(0,1fr)}.announcement-lifecycle dialog{padding:18px}}
 .announcement-history{max-width:900px;margin-top:36px}
 .announcement-history li{padding-block:18px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .announcement-history time,.announcement-history small{font-size:13px;line-height:1.8}

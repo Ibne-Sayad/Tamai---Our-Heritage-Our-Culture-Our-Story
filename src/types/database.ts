@@ -1,12 +1,21 @@
 import type {FeaturedMember} from "./community";
-import type {Announcement,AnnouncementEvent,PublicAnnouncement,AnnouncementInformation} from "./announcements";
+import type {Announcement,AnnouncementEvent,PublicAnnouncement,AnnouncementInformation,AnnouncementRemovalRequest,AnnouncementRemovalEvent} from "./announcements";
 import type { Profile,PublicMember,Para,Contribution,Media,Member,PublishedContribution,PublishedArchiveEntry,ReviewEvent } from "./community";
+import type {ContactRequest,ContactEvent} from "./contact";
 export type Json = string|number|boolean|null|{[key:string]:Json|undefined}|Json[];
 type Table<T> = {Row:{[K in keyof T]:T[K]};Insert:never;Update:never;Relationships:[]};
 export type Database = { public:{
- Tables:{announcements:Table<Announcement>;announcement_events:Table<AnnouncementEvent>;contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
+ Tables:{contact_requests:Table<ContactRequest>;contact_events:Table<ContactEvent>;announcement_removal_requests:Table<AnnouncementRemovalRequest>;announcement_removal_events:Table<AnnouncementRemovalEvent>;announcements:Table<Announcement>;announcement_events:Table<AnnouncementEvent>;contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
+ submit_contact_request:{Args:{p_topic:string;p_message:string;p_reply_email:string;p_reference:string;p_client_hash:string};Returns:undefined};
+ review_contact_request:{Args:{p_id:string;p_action:string;p_notes?:string};Returns:undefined};
+ announcement_feed:{Args:{p_page?:number;p_id?:string;p_limit?:number;p_category?:string;p_pinned?:boolean;p_view?:string};Returns:PublicAnnouncement[]};
+ admin_announcement_lifecycle:{Args:{p_id:string;p_action:string;p_reason?:string;p_reviewed?:boolean;p_archive_at?:string|null};Returns:Announcement[]};
+ configure_announcement_lifecycle:{Args:{p_id:string;p_updated_at:string;p_archive_at?:string|null;p_event_ends_at?:string|null;p_expires_at?:string|null;p_pin_until?:string|null};Returns:Announcement[]};
+ announcement_archive_settings:{Args:{p_category?:string;p_days?:number|null};Returns:{category:string;days:number|null}[]};
+ request_announcement_removal:{Args:{p_id:string;p_relationship:string;p_reason:string;p_contact:string;p_client_hash:string};Returns:undefined};
+ review_announcement_removal:{Args:{p_id:string;p_action:string;p_notes?:string};Returns:AnnouncementRemovalRequest[]};
  public_member_badges:{Args:{p_member_keys:string[]};Returns:{member_key:string;is_admin:boolean}[]};
  featured_community_members:{Args:Record<string,never>;Returns:FeaturedMember[]};
  public_announcement_information:{Args:{p_id:string};Returns:AnnouncementInformation[]};

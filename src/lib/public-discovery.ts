@@ -14,7 +14,7 @@ export const publicArchive=cache(async(id?:string,page=0,type="",imagesOnly=fals
 export const publicAnnouncements=cache(async(id?:string):Promise<Result<PublicAnnouncement>>=>{
  try{
   const client=await serverSupabase();if(!client)return {state:"setup",rows:[]};
-  const result=await client.rpc("public_announcements",{p_id:id,p_page:0,p_limit:12});
+  const result=await client.rpc("announcement_feed",{p_id:id,p_page:0,p_limit:12});
   return result.error?{state:"error",rows:[]}:{state:"ready",rows:result.data??[]};
  }catch{return {state:"error",rows:[]};}
 });

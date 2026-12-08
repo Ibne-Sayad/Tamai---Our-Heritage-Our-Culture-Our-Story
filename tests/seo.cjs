@@ -13,7 +13,7 @@ function load(file,env={}){
   if(name==='./language-provider')return {useLanguage:()=>({locale})};
   const target=name.startsWith('@/')?path.resolve('src',name.slice(2)):name.startsWith('.')?path.resolve(path.dirname(file),name):null;
   if(target===path.resolve('src/lib/supabase/server'))return {serverSupabase:async()=>configured?{rpc:async(name,args)=>{
-   calls.push({name,args});assert(['published_archive','public_announcements'].includes(name),'Only public projection RPCs allowed');
+   calls.push({name,args});assert(['published_archive','announcement_feed'].includes(name),'Only public projection RPCs allowed');
    if(failed)return {data:null,error:{message:'PRIVATE_DATABASE_ERROR'}};
    let data=name==='published_archive'?rows:announcements;
    if(args.p_id)data=data.filter(item=>item.id===args.p_id);
@@ -43,6 +43,9 @@ function load(file,env={}){
  rows=[];metadata=await archive.generateMetadata({params:Promise.resolve({id})});assert.equal(metadata.robots.index,false);await assert.rejects(()=>archive.default({params:Promise.resolve({id})}),/NOT_FOUND/);
  for(const route of ['/archive','/announcements','/gallery','/people-stories'])assert.equal((await publicPageMetadata(route)).robots.index,false,'Empty collection '+route);
  failed=true;assert.equal((await publicPageMetadata('/archive')).robots.index,false);failed=false;
+ const newsDetail=load('src/app/announcements/[id]/page.tsx');announcements=[{id,title:'PUBLIC_NEWS_FIXTURE',body:'Public announcement content',status:'archived'}];
+ metadata=await newsDetail.generateMetadata({params:Promise.resolve({id})});assert.equal(metadata.title,'PUBLIC_NEWS_FIXTURE | Tamai');
+ announcements=[];metadata=await newsDetail.generateMetadata({params:Promise.resolve({id})});assert(!JSON.stringify(metadata).includes('PUBLIC_NEWS_FIXTURE'));await assert.rejects(()=>newsDetail.default({params:Promise.resolve({id})}),/NOT_FOUND/);
  configured=false;assert.equal((await publicPageMetadata('/archive')).robots.index,false);configured=true;
  rows=Array.from({length:13},(_,i)=>({id:'aaaaaaaa-aaaa-4aaa-8aaa-'+String(i).padStart(12,'0'),contribution_type:i===0?'story':'history',image_id:i===0?'image':null,title:'Published '+i,description:'Published text'}));
  announcements=[{id,title:'Public announcement',body:'Public text'}];const map=load('src/app/sitemap.ts').default;calls=[];

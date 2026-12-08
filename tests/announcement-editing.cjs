@@ -5,16 +5,16 @@ function load(file,deps){const exports={};vm.runInNewContext(ts.transpileModule(
  const id='11111111-1111-4111-8111-111111111111',record={id,status:'published',title:'Updated',published_at:'2026-01-01T00:00:00Z'};
  let authenticated=true,result={data:record,error:null},rpcCalls=0,invalidated=[];
  const client={auth:{getUser:async()=>({data:{user:authenticated?{id:'admin'}:null},error:null})},rpc:(name,args)=>{rpcCalls++;assert.equal(name,'save_announcement');assert.equal(args.p_id,id);return {single:async()=>result};}};
- const action=load('src/app/announcements/actions.ts',{'next/cache':{revalidatePath:path=>invalidated.push(path)},'@/lib/supabase/server':{serverSupabase:async()=>client}}).saveAnnouncement;
+ const action=load('src/app/announcements/actions.ts',{'@/lib/announcement-cache':load('src/lib/announcement-cache.ts',{'next/cache':{revalidatePath:path=>invalidated.push(path)}}),'@/lib/supabase/server':{serverSupabase:async()=>client}}).saveAnnouncement;
  authenticated=false;assert.equal((await action(id,{},false)).ok,false);assert.equal(rpcCalls,0);assert.equal(invalidated.length,0);
  authenticated=true;result={data:null,error:{message:'PRIVATE DATABASE DETAILS'}};assert.equal((await action(id,{},false)).ok,false);assert.equal(invalidated.length,0,'Unauthorized/failed writes cannot invalidate caches');
  result={data:null,error:{message:'stale_edit'}};assert.equal((await action(id,{},false)).stale,true);
  result={data:record,error:null};assert.equal((await action(id,{title:'Updated'},false,'old version')).record,record);
- assert.deepEqual(invalidated,['/','/announcements','/announcements/'+id,'/dashboard/announcements','/dashboard/announcements/'+id,'/admin/announcements','/admin/announcements/'+id]);
+ assert.deepEqual(invalidated,['/','/announcements','/announcements/'+id,'/dashboard/announcements','/dashboard/announcements/'+id,'/admin/announcements','/admin/announcements/'+id,'/admin/announcements/removal-requests']);
  const translations=load('src/content/announcements.ts',{}).announcementTranslations;
  for(const locale of ['en','bn']){
   let user={id:'trusted'},profile={id:'trusted',role:'admin'},loading=false;
-  const Component=load('src/components/announcement-edit-link.tsx',{'react/jsx-runtime':jsx,'next/link':{default:({prefetch,...props})=>jsx.jsx('a',props)},'./auth-provider':{useAuth:()=>({user,profile,loading})},'./language-provider':{useLanguage:()=>({locale})},'@/content/announcements':{announcementTranslations:translations}}).AnnouncementEditLink;
+  const Component=load('src/components/announcement-edit-link.tsx',{'@/content/announcement-lifecycle':load('src/content/announcement-lifecycle.ts',{}),'react/jsx-runtime':jsx,'next/link':{default:({prefetch,...props})=>jsx.jsx('a',props)},'./auth-provider':{useAuth:()=>({user,profile,loading})},'./language-provider':{useLanguage:()=>({locale})},'@/content/announcements':{announcementTranslations:translations}}).AnnouncementEditLink;
   const render=()=>renderToStaticMarkup(jsx.jsx(Component,{id}));assert(render().includes(translations[locale].editAnnouncement));assert(render().includes('/admin/announcements/'+id));
   for(const role of ['user','moderator']){profile.role=role;assert.equal(render(),'');}
   profile.role='admin';profile.id='wrong user';assert.equal(render(),'');profile.id=user.id;loading=true;assert.equal(render(),'');loading=false;user=null;assert.equal(render(),'');
