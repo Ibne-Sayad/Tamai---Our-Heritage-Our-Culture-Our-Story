@@ -5,6 +5,9 @@ import Link from "next/link";
 import {PublicShell} from "./public-shared";
 import {useLanguage} from "./language-provider";
 import {browserSupabase} from "@/lib/supabase/client";
+import {avatarBlob} from "@/lib/avatar-media";
+import {avatarUi} from "@/content/avatar";
+import {AvatarViewer} from "./avatar-viewer";
 export function CommunityPage({title,intro,children}:{title:ReactNode;intro?:string;children:ReactNode}){
  return <PublicShell><section className="container community-page section"><p className="eyebrow">TAMAI · <span lang="bn">তামাই</span></p><h1>{title}</h1>{intro&&<p className="community-lead">{intro}</p>}{children}</section></PublicShell>;
 }
@@ -19,22 +22,18 @@ export function PrivateMedia({bucket,path,label,image=false}:{bucket:string;path
 
 // Fetch only opaque same-origin references. Blob URLs never disclose Storage URLs.
 export function PublicAvatar({src,label,fallback}:{src:string;label:string;fallback?:ReactNode}){
- const[url,setUrl]=useState("");const[failed,setFailed]=useState(false);const{copy}=useLanguage();
+ const[url,setUrl]=useState("");const[failed,setFailed]=useState(false);const[open,setOpen]=useState(false);const{copy,locale}=useLanguage();
  useEffect(()=>{
   let active=true;let objectUrl="";const controller=new AbortController();
   setUrl("");setFailed(false);
   async function refresh(){
    try{
-    if(!/^\/api\/community\/avatars\/[0-9a-f]{32}$/.test(src))throw new Error();
-    const response=await fetch(src,{cache:"no-store",signal:controller.signal,redirect:"error"});
-    if(!response.ok)throw new Error();
-    const blob=await response.blob();
-    if(!["image/jpeg","image/png","image/webp"].includes(blob.type)||blob.size>2*1024*1024)throw new Error();
+    const blob=await avatarBlob(src,false,false,controller.signal);
     if(active){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);setFailed(false);}
    }catch{if(active){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl="";setUrl("");setFailed(true);}}
   }
   void refresh();const timer=setInterval(()=>void refresh(),45000);
   return()=>{active=false;controller.abort();clearInterval(timer);if(objectUrl)URL.revokeObjectURL(objectUrl);};
  },[src]);
- return url?<img className="community-image" src={url} alt={label} loading="lazy" onError={()=>{setUrl("");setFailed(true);}}/>:fallback??<span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>;
+ return <>{url?<button type="button" className="avatar-open" aria-haspopup="dialog" aria-label={`${avatarUi[locale].open} ${label}`} onClick={()=>setOpen(true)}><img className="community-image" src={url} alt={label} loading="lazy" onError={()=>{setUrl("");setFailed(true);}}/></button>:fallback??<span className="community-media-empty">{failed?copy.community.error:copy.community.loading}</span>}{open&&<AvatarViewer source={src} label={label} onClose={()=>setOpen(false)}/>}</>;
 }
