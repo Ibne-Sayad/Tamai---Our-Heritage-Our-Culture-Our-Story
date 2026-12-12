@@ -1,5 +1,6 @@
 import {SiteStructuredData} from "@/components/site-structured-data";
 import {cookies} from "next/headers";
+import Script from "next/script";
 import {languageKey,languageGuardId,languageBootstrap,savedLocale} from "@/lib/language";
 import { siteUrl, siteName } from "@/lib/site";
 import { Cormorant_Garamond, Hind_Siliguri, Inter } from "next/font/google";
@@ -24,5 +25,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale=savedLocale((await cookies()).get(languageKey)?.value)??"bn";
   // Grammarly and similar extensions may add body attributes before React hydrates.
   // Suppression is scoped to this element; descendants retain hydration checks.
-  return <html lang={locale} data-scroll-behavior="smooth" className={`${headingFont.variable} ${bodyFont.variable} ${banglaFont.variable}`}><head><style id={languageGuardId}/><script id="tamai-language-bootstrap" dangerouslySetInnerHTML={{__html:languageBootstrap}}/></head><body suppressHydrationWarning><LanguageProvider initialLocale={locale}><AuthProvider><SiteStructuredData/>{children}</AuthProvider></LanguageProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth" className={`${headingFont.variable} ${bodyFont.variable} ${banglaFont.variable}`}><head><style id={languageGuardId}/><Script id="tamai-language-bootstrap" strategy="beforeInteractive" dangerouslySetInnerHTML={{__html:languageBootstrap}}/></head><body suppressHydrationWarning><LanguageProvider initialLocale={locale}><AuthProvider><SiteStructuredData/>{children}</AuthProvider></LanguageProvider></body></html>;
 }

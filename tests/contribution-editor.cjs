@@ -39,7 +39,7 @@ function mount(locale,initial,initialMedia=[],adminMode=false,role='user'){
  function fill(){for(const n of nodes(tree)){if(n.type==='input'&&n.props.required)n.props.onChange({target:{value:'Title'}});if(n.type==='textarea'&&n.props.required)n.props.onChange({target:{value:'Source and story'}});if(n.type==='input'&&n.props.type==='checkbox')n.props.onChange({target:{checked:true}});}render();}
 
  render();
- return{render,find,fileInput,status,select,save,fill,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},recover:()=>{registrationError=false;cleanupThrows=false;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
+ return{nodes:()=>nodes(tree),render,find,fileInput,status,select,save,fill,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},recover:()=>{registrationError=false;cleanupThrows=false;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
 }
 (async()=>{
  for(const locale of ['en','bn']){
@@ -55,9 +55,9 @@ function mount(locale,initial,initialMedia=[],adminMode=false,role='user'){
    const cancel=mount(locale,initial,[item],true);await tick();cancel.render();await cancel.select('image/jpeg');cancel.find(n=>n.type==='button'&&n.props.children===t.cancel).props.onClick();assert.equal(cancel.calls.length,0);assert.equal(cancel.routes[0],'/admin/contribution-id');
   }
   for(const role of ['user','admin']){
-   const app=mount(locale,undefined,[],false,role);assert.equal(app.fileInput().props.disabled,false);const box=app.find(n=>n.type==='input'&&n.props.type==='checkbox');assert.equal(box.props.checked,false);assert.equal(app.find(n=>n.type==='details'&&n.props.className==='consent-details').props.open,undefined);await app.save(true);assert.equal(app.calls.length,0,'Unchecked consent must prevent submission');
+   const app=mount(locale,undefined,[],false,role);assert.equal(app.fileInput().props.disabled,false);const box=app.find(n=>n.type==='input'&&n.props.type==='checkbox');const ordered=app.nodes();const publish=app.find(n=>n.type==='button'&&n.props.type==='submit');assert(ordered.indexOf(app.fileInput())<ordered.indexOf(box),'Upload must precede consent');assert(ordered.indexOf(box)<ordered.indexOf(publish),'Publishing must follow consent');assert.equal(box.props.checked,false);assert.equal(app.find(n=>n.type==='details'&&n.props.className==='consent-details').props.open,undefined);await app.save(true);assert.equal(app.calls.length,0,'Unchecked consent must prevent submission');
    await app.select('image/jpeg');assert.equal(app.calls[0].name,'save_contribution');assert(app.calls.some(c=>c.name==='upload'));assert(!app.calls.some(c=>c.name==='finalize_contribution'),'Choosing a file never publishes');assert.equal(app.routes.length,0,'Background draft does not interrupt the editor');
-   app.fill();await app.select('application/pdf');assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));const count=app.calls.filter(c=>c.name==='upload').length;
+   app.fill();await app.select('application/pdf');assert(app.nodes().filter(n=>n.type==='button'&&n.props.children===t.remove).every(n=>n.props.type==='button'),'Removing an attachment must never submit the form');assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));const count=app.calls.filter(c=>c.name==='upload').length;
    await app.save(true);assert.equal(app.calls.at(-1).name,'finalize_contribution');assert.equal(app.calls.at(-1).args.p_publish,role==='admin');assert.equal(app.calls.filter(c=>c.name==='upload').length,count);assert.equal(app.status(),role==='admin'?p.success:p.ready);assert.equal(app.fileInput().props.disabled,true);
   }
   const failure=mount(locale);failure.fill();failure.failRegistration();await failure.select('application/pdf');assert.equal(failure.status(),t.uploadError);await failure.save(true);assert(!failure.calls.some(c=>c.name==='finalize_contribution'));assert.equal(failure.routes.length,0);failure.recover();await failure.save(true);assert.equal(failure.calls.at(-1).name,'finalize_contribution');

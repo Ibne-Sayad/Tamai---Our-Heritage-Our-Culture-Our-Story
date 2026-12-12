@@ -38,6 +38,7 @@ export type Database = { public:{
  save_announcement:{Args:{p_id:string|null;p_data:Json;p_submit?:boolean;p_updated_at?:string};Returns:Announcement[]};
  review_announcement:{Args:{p_id:string;p_status:string;p_notes?:string};Returns:Announcement[]};
  pin_announcement:{Args:{p_id:string;p_pinned:boolean};Returns:Announcement[]};
+ set_announcement_priority:{Args:{p_id:string;p_position:number;p_updated_at:string};Returns:Announcement[]};
  public_member_profile_details:{Args:{p_member_key:string};Returns:PublicMember[]};
  public_member_profile:{Args:{p_member_key:string};Returns:Member[]};
  resolve_community_avatar:{Args:{p_member_key:string};Returns:string|null};

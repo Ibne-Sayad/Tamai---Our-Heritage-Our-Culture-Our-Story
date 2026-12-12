@@ -21,6 +21,12 @@ export async function configureAnnouncement(id:string,version:string,values:{arc
  const{data,error}=await client.rpc("configure_announcement_lifecycle",{p_id:id,p_updated_at:version,p_archive_at:values.archive_at,p_event_ends_at:values.event_ends_at,p_expires_at:values.expires_at,p_pin_until:values.pin_until}).single();
  if(error||!data)return {ok:false as const};invalidateAnnouncement(id);return {ok:true as const,record:data};
 }
+export async function setAnnouncementPriority(id:string,position:number,version:string){
+ if(!uuid.test(id)||!Number.isInteger(position)||position<0||position>100||typeof version!=="string")return {ok:false as const,expired:false};
+ const client=await adminClient();if(!client)return {ok:false as const,expired:false};
+ const{data,error}=await client.rpc("set_announcement_priority",{p_id:id,p_position:position,p_updated_at:version}).single();
+ if(error||!data)return {ok:false as const,expired:error?.message==="pin_expired"};invalidateAnnouncement(id);return {ok:true as const,record:data};
+}
 export async function submitRemovalRequest(id:string,data:{relationship:string;reason:string;contact:string;confirmed:boolean;website:string}){
  if(!data||typeof data.reason!=="string"||typeof data.contact!=="string"||typeof data.website!=="string")return {ok:false};
  if(data.website)return {ok:true};

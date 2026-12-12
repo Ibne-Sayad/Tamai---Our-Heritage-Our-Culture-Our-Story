@@ -1,0 +1,33 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+module.exports=async({db,as})=>{
+ await db.exec('reset role');
+ const snapshot=async()=>JSON.stringify((await db.query(`select oid,proacl,proowner,prosecdef,proconfig from pg_proc where oid='public.announcement_feed(integer,uuid,integer,text,boolean,text)'::regprocedure`)).rows);
+ const before=await snapshot(),policies=JSON.stringify((await db.query("select * from pg_policies where schemaname='public' and tablename='announcements' order by policyname")).rows);
+ await db.exec(fs.readFileSync('supabase/migrations/202612120005_announcement_priority.sql','utf8'));assert.equal(await snapshot(),before);assert.equal(JSON.stringify((await db.query("select * from pg_policies where schemaname='public' and tablename='announcements' order by policyname")).rows),policies);
+ const people=(await db.query("select id,role from public.profiles where role in ('super_admin','admin','moderator','user')")).rows;
+ const owner=people.find(p=>p.role==='super_admin').id,admin=people.find(p=>p.role==='admin').id,member=people.find(p=>p.role==='user').id,mod=people.find(p=>p.role==='moderator').id;
+ const news={category:'urgent',title:'Local priority fixture',body:'Original language preserved',permission_confirmed:true};
+ await as('authenticated',admin);const entries=[];
+ for(let i=0;i<5;i++)entries.push((await db.query('select * from public.finalize_announcement(null,$1,true)',[JSON.stringify(news)])).rows[0]);
+ const change=(a,n,version=a.updated_at)=>db.query('select * from public.set_announcement_priority($1,$2,$3)',[a.id,n,version]);
+ await as('anon');await assert.rejects(()=>change(entries[0],1),e=>e.code==='42501');
+ for(const who of [member,mod]){await as('authenticated',who);await assert.rejects(()=>change(entries[0],1),/forbidden/);await assert.rejects(()=>db.query('update public.announcements set pin_order=1 where id=$1',[entries[0].id]),e=>e.code==='42501');}
+ await as('authenticated',admin);for(const n of [-1,101,null])await assert.rejects(()=>change(entries[0],n),/invalid_priority/);
+ await assert.rejects(()=>change(entries[0],1,'2000-01-01'),/stale_edit/);
+ await assert.rejects(()=>db.query('select public.save_announcement($1,$2,false,$3)',[entries[0].id,JSON.stringify({...news,pin_order:1}),entries[0].updated_at]),/invalid_field/);
+ entries[0]=(await change(entries[0],2)).rows[0];await as('authenticated',owner);entries[1]=(await change(entries[1],1)).rows[0];entries[2]=(await change(entries[2],1)).rows[0];
+ await db.exec('reset role');for(let i=0;i<5;i++)await db.query("update public.announcements set published_at=$2 where id=$1",[entries[i].id,'2100-01-0'+(i+1)]);
+ const subset=async(page=0,limit=12,pinned=false,view='latest')=>(await db.query('select * from public.announcement_feed($1,null,$2,$3,$4,$5)',[page,limit,'urgent',pinned,view])).rows;
+ await as('anon');let feed=await subset();const relevant=feed.filter(r=>entries.some(a=>a.id===r.id));assert.deepEqual(relevant.map(r=>r.id),[entries[2].id,entries[1].id,entries[0].id,entries[4].id,entries[3].id]);
+ const first=(await subset(0,2)).slice(0,2).map(r=>r.id),second=(await subset(1,2)).slice(0,2).map(r=>r.id);assert(!first.some(id=>second.includes(id)),'Stable pagination has no overlap');assert((await subset(0,12,true)).every(r=>r.is_pinned));
+ await as('authenticated',owner);entries[1]=(await db.query('select * from public.announcements where id=$1',[entries[1].id])).rows[0];const publication=entries[1].published_at,author=entries[1].user_id;
+ const updated=(await change(entries[1],0)).rows[0];assert.equal(updated.is_pinned,false);assert.equal(updated.pin_order,100);assert.equal(updated.user_id,author);assert.deepEqual(updated.published_at,publication);
+ const audit=(await db.query('select * from public.announcement_events where announcement_id=$1 order by id desc limit 1',[updated.id])).rows[0];assert.equal(audit.actor_id,owner);assert.equal(audit.before_values.is_pinned,true);assert.equal(audit.after_values.is_pinned,false);
+ await db.exec('reset role');await db.query("update public.announcements set pin_until=now()-interval '1 day' where id=$1",[entries[2].id]);
+ await as('authenticated',owner);const expired=(await db.query('select * from public.announcements where id=$1',[entries[2].id])).rows[0];await assert.rejects(()=>change(expired,1),/pin_expired/);
+ await db.query("select public.admin_announcement_lifecycle($1,'unpublish','Local privacy test')",[entries[0].id]);await assert.rejects(()=>change(entries[0],1),/not_published/);
+ await as('anon');feed=await subset();assert(!feed.some(r=>r.id===entries[0].id));assert.equal(feed.find(r=>r.id===entries[2].id).is_pinned,false);
+ await as('authenticated',owner);await db.query("select public.delete_post('announcement',$1)",[entries[3].id]);await assert.rejects(()=>change(entries[3],1),/not_published/);
+ await as('anon');assert(!(await subset()).some(r=>r.id===entries[3].id));
+ console.log('PASS priority SQL: admin/Super Admin only, spoof/member/mod/anon rejection, unchanged RLS/grants, rank/date/pin-expiry ordering, stable pagination, audit, author/publication preservation and unpublished/deleted privacy.');
+};

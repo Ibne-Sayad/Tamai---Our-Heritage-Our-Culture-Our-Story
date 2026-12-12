@@ -42,3 +42,5 @@ html[lang=bn] .announcement-excerpt,html[lang=bn] .announcement-state{font-size:
 .announcement-thumbnail{aspect-ratio:16/9;overflow:hidden;margin-bottom:14px}
 .announcement-thumbnail img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .consent-details{margin-block:18px;min-width:0}.consent-details summary{cursor:pointer;color:var(--green);padding-block:10px}.consent-details label{display:block;margin-block:12px}.consent-details textarea{width:100%;max-width:100%}
+
+.announcement-priority{border-top:1px solid var(--line);margin-block:18px;padding-top:16px;max-width:640px;min-width:0}.announcement-priority label{display:block}.announcement-priority select{width:100%;max-width:100%;margin-top:8px}.announcement-priority button{min-height:44px;padding:10px 16px}.announcement-priority p{overflow-wrap:anywhere}
