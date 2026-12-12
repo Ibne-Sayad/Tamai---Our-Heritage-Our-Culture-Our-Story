@@ -1,0 +1,4 @@
+export const consentUi={
+ en:{sensitive:"Source and family authorization (required for death announcements)",confirm:"I confirm that I have the necessary permission to publish this information and any attached photos.",examples:"Examples: your own photographs, photos shared with permission, or event posters authorized for publication.",additional:"Additional information (optional)",care:"Share accurate information in good faith. For children, obtain permission from a parent or guardian; for sensitive personal information, obtain explicit consent.",},
+ bn:{sensitive:"উৎস ও পরিবারের অনুমতি (মৃত্যু সংবাদের জন্য আবশ্যক)",confirm:"আমি নিশ্চিত করছি যে এই তথ্য ও ছবি প্রকাশের প্রয়োজনীয় অনুমতি আমার আছে।",examples:"উদাহরণ: নিজের তোলা ছবি, অনুমতি নিয়ে সংগ্রহ করা ছবি অথবা আয়োজকদের প্রকাশিত পোস্টার।",additional:"অতিরিক্ত তথ্য (ঐচ্ছিক)",care:"সৎ বিশ্বাসে সঠিক তথ্য দিন। শিশুদের ক্ষেত্রে অভিভাবকের অনুমতি এবং সংবেদনশীল ব্যক্তিগত তথ্যের জন্য সুস্পষ্ট সম্মতি নিন।",}
+};

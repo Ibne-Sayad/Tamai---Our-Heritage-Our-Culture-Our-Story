@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function load(path,requires){
- const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:id==='@/content/publishing'?load('src/content/publishing.ts',{}):id==='./policy-links'?{PolicyLinks:()=>null}:requires[id],Error,window:{addEventListener(){},removeEventListener(){}},URL:{createObjectURL:()=>"blob:preview",revokeObjectURL(){}},crypto:{randomUUID:()=>"file-"+Math.random()}});return exports;
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>id==='@/content/consent'?load('src/content/consent.ts',{}):id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:id==='@/content/publishing'?load('src/content/publishing.ts',{}):id==='./policy-links'?{PolicyLinks:()=>null}:requires[id],Error,window:{addEventListener(){},removeEventListener(){}},URL:{createObjectURL:()=>"blob:preview",revokeObjectURL(){}},crypto:{randomUUID:()=>"file-"+Math.random()}});return exports;
 }
 const {communityTranslations}=load('src/content/community.ts',{});
 function mount(locale,initial,initialMedia=[],adminMode=false,role='user'){
@@ -55,7 +55,7 @@ function mount(locale,initial,initialMedia=[],adminMode=false,role='user'){
    const cancel=mount(locale,initial,[item],true);await tick();cancel.render();await cancel.select('image/jpeg');cancel.find(n=>n.type==='button'&&n.props.children===t.cancel).props.onClick();assert.equal(cancel.calls.length,0);assert.equal(cancel.routes[0],'/admin/contribution-id');
   }
   for(const role of ['user','admin']){
-   const app=mount(locale,undefined,[],false,role);assert.equal(app.fileInput().props.disabled,false);
+   const app=mount(locale,undefined,[],false,role);assert.equal(app.fileInput().props.disabled,false);const box=app.find(n=>n.type==='input'&&n.props.type==='checkbox');assert.equal(box.props.checked,false);assert.equal(app.find(n=>n.type==='details'&&n.props.className==='consent-details').props.open,undefined);await app.save(true);assert.equal(app.calls.length,0,'Unchecked consent must prevent submission');
    await app.select('image/jpeg');assert.equal(app.calls[0].name,'save_contribution');assert(app.calls.some(c=>c.name==='upload'));assert(!app.calls.some(c=>c.name==='finalize_contribution'),'Choosing a file never publishes');assert.equal(app.routes.length,0,'Background draft does not interrupt the editor');
    app.fill();await app.select('application/pdf');assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));const count=app.calls.filter(c=>c.name==='upload').length;
    await app.save(true);assert.equal(app.calls.at(-1).name,'finalize_contribution');assert.equal(app.calls.at(-1).args.p_publish,role==='admin');assert.equal(app.calls.filter(c=>c.name==='upload').length,count);assert.equal(app.status(),role==='admin'?p.success:p.ready);assert.equal(app.fileInput().props.disabled,true);

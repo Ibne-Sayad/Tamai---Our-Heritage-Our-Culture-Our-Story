@@ -9,9 +9,19 @@ import {announcementCategories,type PublicAnnouncement,type AnnouncementInformat
 import {announcementTranslations} from "@/content/announcements";
 import {useLanguage} from "./language-provider";
 import {CommunityPage,Pagination} from "./community-shared";
+// Metadata reveals only an authorized proxy URL; the proxy rechecks access for every request.
+export function AnnouncementThumbnail({id,title}:{id:string;title:string}){
+ const[url,setUrl]=useState("");
+ useEffect(()=>{let active=true;setUrl("");const client=browserSupabase();
+  if(client&&/^[0-9a-f-]{36}$/i.test(id))void(async()=>{try{const result=await client.rpc("public_announcement_information",{p_id:id}).maybeSingle();const path=`/api/community/announcements/${id}/photo`,photo=result.data?.photo_url;
+   if(active&&!result.error&&photo&&(photo===path||new RegExp("^"+path+"\\?v=[0-9a-f]{32}$").test(photo)))setUrl(photo+(photo.includes("?")?"&":"?")+"w=640");
+  }catch{if(active)setUrl("");}})();return()=>{active=false;};
+ },[id]);
+ return url?<div className="announcement-thumbnail"><Image src={url} alt={title} width={640} height={360} unoptimized loading="lazy" onError={()=>setUrl("")}/></div>:null;
+}
 export function AnnouncementCards({rows}:{rows:PublicAnnouncement[]}){
  const{locale}=useLanguage();const t=announcementTranslations[locale];
- return <div className="announcement-grid">{rows.map(a=><article key={a.id}><p className="announcement-meta"><span>{t.categories[a.category]}</span>{a.is_pinned&&<span className="announcement-pin">{t.pinned}</span>}{a.status==="archived"&&<span>{announcementLifecycleTranslations[locale].archived}</span>}</p><h3><Link href={`/announcements/${a.id}`} prefetch={false}>{a.title}</Link></h3><time dateTime={a.published_at}>{new Intl.DateTimeFormat(locale,{year:"numeric",month:"short",day:"numeric"}).format(new Date(a.published_at))}</time><p className="announcement-excerpt">{a.excerpt}</p><Link className="text-link" href={`/announcements/${a.id}`} prefetch={false} aria-label={`${t.read}: ${a.title}`}>{t.read}</Link></article>)}</div>;
+ return <div className="announcement-grid">{rows.map(a=><article key={a.id}><Link className="announcement-card" href={`/announcements/${a.id}`} prefetch={false} aria-label={`${t.read}: ${a.title}`}><AnnouncementThumbnail id={a.id} title={a.title}/><p className="announcement-meta"><span>{t.categories[a.category]}</span>{a.is_pinned&&<span className="announcement-pin">{t.pinned}</span>}{a.status==="archived"&&<span>{announcementLifecycleTranslations[locale].archived}</span>}</p><h3>{a.title}</h3><time dateTime={a.published_at}>{new Intl.DateTimeFormat(locale,{year:"numeric",month:"short",day:"numeric"}).format(new Date(a.published_at))}</time><p className="announcement-excerpt">{a.excerpt}</p><span className="text-link">{t.read}</span></Link></article>)}</div>;
 }
 export function AnnouncementFeed({compact=false,initialRows}:{compact?:boolean;initialRows?:PublicAnnouncement[]}){
  const{copy,locale}=useLanguage();const t=announcementTranslations[locale],c=copy.community;
