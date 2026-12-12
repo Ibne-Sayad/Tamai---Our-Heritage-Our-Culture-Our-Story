@@ -1,6 +1,8 @@
 import type { Locale } from "./translations";
 import type { InstitutionCategory } from "@/types/institution";
 
+export const schoolSelectUi={en:{choose:"Select a school (optional)",name:"School name"},bn:{choose:"বিদ্যালয় নির্বাচন করুন (ঐচ্ছিক)",name:"বিদ্যালয়ের নাম"}};
+
 export const institutionNames: Partial<Record<InstitutionCategory, (Record<Locale, string> & { href?: string })[]>> = {
   education: [
     { en: "Tamai Multilateral High School", bn: "তামাই বহুমুখী উচ্চ বিদ্যালয়" },

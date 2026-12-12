@@ -101,3 +101,5 @@ html[lang=bn] .published-excerpt,html[lang=bn] .published-facts{font-size:16px}
 .avatar-viewer img{display:block;width:auto;height:auto;max-width:min(900px,calc(100vw - 56px));max-height:calc(100dvh - 156px);object-fit:contain;margin-inline:auto}
 .avatar-viewer button.avatar-viewer-close{flex-shrink:0;min-height:44px;padding:8px 14px;border:1px solid var(--green);border-radius:3px;background:var(--green);color:var(--paper);font-size:14px;cursor:pointer}
 .avatar-viewer button:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px}
+
+.profile-school-field{min-width:0}.profile-school-field select{width:100%;max-width:100%}
