@@ -1,4 +1,5 @@
 "use server";
+import {isAdminRole} from "@/lib/roles";
 import {revalidatePath} from "next/cache";
 import {privateRequestClient} from "@/lib/private-request-client";
 import {validContact,contactReference} from "@/lib/contact-validation";
@@ -12,7 +13,7 @@ export async function submitContact(data:unknown){
 export async function reviewContact(id:string,action:string,notes:string){
  if(!/^[0-9a-f-]{36}$/i.test(id)||!["review","resolve","reject"].includes(action)||typeof notes!=="string"||Array.from(notes).length>2000)return {ok:false};
  try{const client=await serverSupabase();if(!client)return {ok:false};const{data,error}=await client.auth.getUser();if(error||!data.user)return {ok:false};
- const profile=await client.from("profiles").select("role").eq("id",data.user.id).single();if(profile.error||profile.data?.role!=="admin")return {ok:false};
+ const profile=await client.from("profiles").select("role").eq("id",data.user.id).single();if(profile.error||!isAdminRole(profile.data?.role))return {ok:false};
  const result=await client.rpc("review_contact_request",{p_id:id,p_action:action,p_notes:notes});if(result.error)return {ok:false};revalidatePath("/admin/contact-requests");return {ok:true};
  }catch{return {ok:false};}
 }

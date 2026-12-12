@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');
 const jsx=require('react/jsx-runtime'),{renderToStaticMarkup}=require('react-dom/server');
-function load(file,deps={},globals={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>{assert(id in deps,id);return deps[id];},Intl,URL,URLSearchParams,Date,Error,process,...globals});return exports;}
+function load(file,deps={},globals={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>{if(id==='@/lib/roles')return require('./fixture-modules.js').roles;if(id==='@/content/admin-management')return require('./fixture-modules.js').adminUi;assert(id in deps,id);return deps[id];},Intl,URL,URLSearchParams,Date,Error,process,...globals});return exports;}
 function nodes(tree){return !tree||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(nodes):[tree,...nodes(tree.props?.children)];}
 const lifecycle=load('src/content/announcement-lifecycle.ts'),ann=load('src/content/announcements.ts').announcementTranslations,community=load('src/content/community.ts').communityTranslations;
 const id='11111111-1111-4111-8111-111111111111';

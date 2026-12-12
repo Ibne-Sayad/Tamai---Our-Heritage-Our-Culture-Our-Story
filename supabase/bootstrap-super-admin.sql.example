@@ -1,0 +1,19 @@
+-- NOT an automatic migration. Do not commit any substituted owner UUID.
+-- Owner must explicitly supply and verify the immutable Auth UUID first.
+-- Replace VERIFIED_OWNER_AUTH_UUID, then run this READ-ONLY block separately.
+select session_user,current_user;
+select u.id,p.role,u.created_at from auth.users u
+join public.profiles p on p.id=u.id
+where u.id='VERIFIED_OWNER_AUTH_UUID'::uuid;
+select count(*) as existing_super_admins from public.profiles where role='super_admin';
+select count(*) as completed_bootstraps from private.super_admin_bootstrap;
+
+-- ONLY after verification: manually run this whole transaction as postgres.
+begin;
+select private.bootstrap_super_admin(
+ 'VERIFIED_OWNER_AUTH_UUID'::uuid,
+ 'VERIFIED_OWNER_AUTH_UUID'::uuid,
+ true -- Explicit owner/account verification, not inferred from any profile text.
+);
+select id,role from public.profiles where id='VERIFIED_OWNER_AUTH_UUID'::uuid;
+commit;

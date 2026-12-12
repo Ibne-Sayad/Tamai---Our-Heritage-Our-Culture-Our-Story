@@ -1,0 +1,33 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {useRouter} from "next/navigation";
+import {adminManagementUi} from "@/content/admin-management";
+import type {AdminApplication,AdminManagementData} from "@/types/admin-management";
+import {applyForAdmin,loadAdminManagement,manageAdmin,reviewAdminApplication,reserveAdminReauthentication} from "@/app/admin/manage-admins/actions";
+import {browserSupabase} from "@/lib/supabase/client";
+import {CommunityPage,Pagination} from "./community-shared";
+import {useLanguage} from "./language-provider";
+import {useAuth} from "./auth-provider";
+import {PasswordInput} from "./password-input";
+import {AdminBadge} from "./admin-badge";
+export function AdminApplicationForm({initial,canApply=true}:{initial:AdminApplication[];canApply?:boolean}){
+ const{locale,copy}=useLanguage(),t=adminManagementUi[locale],router=useRouter();const[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[result,setResult]=useState("");const pending=initial.some(a=>a.status==="pending");
+ return <CommunityPage title={t.apply} intro={t.intro}><div className="community-auth"><p className="community-help">{t.limit}</p>{canApply&&!pending&&<form onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);try{const r=await applyForAdmin(message);setResult(r.ok?t.sent:t.error);if(r.ok){setMessage("");router.refresh();}}catch{setResult(t.error);}finally{setBusy(false);}}}><label>{t.message}<textarea required minLength={10} maxLength={1000} rows={5} value={message} onChange={e=>setMessage(e.target.value)}/></label><button className="button button-green" disabled={busy}>{t.send}</button></form>}{result&&<p role="status">{result}</p>}<h2>{t.status}</h2>{initial.length?<ol>{initial.map(a=><li key={a.id}><p>{t[a.status]} · <time dateTime={a.created_at}>{new Intl.DateTimeFormat(locale,{dateStyle:"medium"}).format(new Date(a.created_at))}</time></p><p className="announcement-body">{a.message}</p>{a.decision_notes&&<p className="announcement-body">{a.decision_notes}</p>}</li>)}</ol>:<p>{t.none}</p>}<a className="text-link" href="/dashboard">{copy.community.dashboard}</a></div></CommunityPage>;
+}
+export function AdminManagement(){
+ const{locale,copy}=useLanguage(),t=adminManagementUi[locale],{refresh}=useAuth();const[data,setData]=useState<AdminManagementData|null>(null),[page,setPage]=useState(0),[search,setSearch]=useState(""),[query,setQuery]=useState(""),[retry,setRetry]=useState(0),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[busy,setBusy]=useState(false),[reason,setReason]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState("");const locked=useRef(false);
+ useEffect(()=>{let active=true;setLoading(true);void loadAdminManagement(page,query).then(r=>{if(active){setData(r.ok?r.data:null);setFailed(!r.ok);setLoading(false);}},()=>{if(active){setFailed(true);setLoading(false);}});return()=>{active=false;};},[page,query,retry]);
+ async function decide(id:string,approve:boolean,application:boolean,name:string){
+  if(locked.current||!window.confirm(t.confirm+"\n"+name+"\n"+id))return;locked.current=true;setBusy(true);setMessage("");try{const r=application?await reviewAdminApplication(id,approve,reason):await manageAdmin(id,approve,reason);setMessage(r.ok?t.saved:t.error);if(r.ok){setReason("");setRetry(r=>r+1);await refresh();}}catch{setMessage(t.error);}finally{locked.current=false;setBusy(false);}
+ }
+ return <CommunityPage title={t.title}><p className="community-help">{t.protected}</p><details className="profile-section" open><summary>{t.reauth}</summary><p>{t.reauthHelp}</p><form className="community-auth" onSubmit={async e=>{e.preventDefault();if(locked.current)return;locked.current=true;setBusy(true);setMessage("");try{const reserved=await reserveAdminReauthentication();if(!reserved.ok)throw Error();const c=browserSupabase();if(!c)throw Error();const u=await c.auth.getUser();if(u.error||!u.data.user?.email)throw Error();const r=await c.auth.signInWithPassword({email:u.data.user.email,password});if(r.error)throw r.error;await refresh();setMessage(t.verified);}catch{setMessage(t.error);}finally{setPassword("");locked.current=false;setBusy(false);}}}><label>{t.password}<PasswordInput required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label><button disabled={busy}>{t.reauth}</button></form></details>
+ <label>{t.reason}<textarea maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)} disabled={busy}/></label>{message&&<p className="public-notice" role="status">{message}</p>}
+ <form className="directory-search" onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search);}}><label>{t.search}<input maxLength={120} value={search} onChange={e=>setSearch(e.target.value)}/></label><button>{t.find}</button></form>
+ {loading?<p role="status">{copy.community.loading}</p>:failed?<p role="alert">{t.error}</p>:data&&<>
+ <h2>{t.requests}</h2><div className="community-record-list">{data.applications.slice(0,12).map(a=><article key={a.id}><h3>{a.full_name||a.user_id}</h3><p className="announcement-body">{a.message}</p><div className="community-actions"><button disabled={busy} onClick={()=>void decide(a.id,true,true,a.full_name||a.user_id)}>{t.approve}</button><button disabled={busy} onClick={()=>void decide(a.id,false,true,a.full_name||a.user_id)}>{t.reject}</button></div></article>)}</div>{!data.applications.length&&<p>{t.none}</p>}
+ <h2>{t.admins}</h2><div className="community-record-list">{data.admins.slice(0,12).map(a=><article key={a.id}><h3>{a.full_name}<AdminBadge verified superAdmin={a.role==="super_admin"}/></h3>{a.role==="admin"&&<button disabled={busy} onClick={()=>void decide(a.id,false,false,a.full_name)}>{t.revoke}</button>}</article>)}</div>
+ {query&&<><h2>{t.appoint}</h2><div className="community-record-list">{data.candidates.slice(0,12).map(a=><article key={a.id}><h3>{a.full_name}</h3><p className="community-help">{a.id}</p><button disabled={busy} onClick={()=>void decide(a.id,true,false,a.full_name)}>{t.appoint}</button></article>)}</div>{!data.candidates.length&&<p>{t.noMatches}</p>}</>}
+ <h2>{t.audit}</h2><ol className="community-review-events">{data.events.slice(0,12).map(e=><li key={e.id}><p>{t[e.action as keyof typeof t]||t.action} · <time dateTime={e.created_at}>{new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(e.created_at))}</time></p><p>{e.actor_id} {e.target_id}</p><p>{e.notes}</p></li>)}</ol>
+ <Pagination page={page} disabled={loading||busy} hasNext={Object.values(data).some(items=>items.length>12)} onChange={setPage}/></>}
+ </CommunityPage>;
+}

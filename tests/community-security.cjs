@@ -272,6 +272,8 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await require('./announcement-lifecycle-security.cjs')({db,as,proxyHeaders});
  await require('./private-contact-security.cjs')({db,as,proxyHeaders});
  await require('./community-badges-security.cjs')({db,as});
+ await require("./simplified-publishing-security.cjs")({db,as,proxyHeaders});
+ await require("./super-admin-security.cjs")({db,as});
  await db.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});

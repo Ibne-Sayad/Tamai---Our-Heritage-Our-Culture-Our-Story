@@ -1,4 +1,5 @@
 "use server";
+import {isAdminRole} from "@/lib/roles";
 import {privateRequestClient} from "@/lib/private-request-client";
 import {serverSupabase} from "@/lib/supabase/server";
 import {invalidateAnnouncement} from "@/lib/announcement-cache";
@@ -7,7 +8,7 @@ async function adminClient(){
  const client=await serverSupabase();if(!client)return null;
  const{data,error}=await client.auth.getUser();if(error||!data.user)return null;
  const profile=await client.from("profiles").select("role").eq("id",data.user.id).single();
- return !profile.error&&profile.data?.role==="admin"?client:null;
+ return !profile.error&&isAdminRole(profile.data?.role)?client:null;
 }
 export async function changeAnnouncementState(id:string,action:string,reason:string,reviewed:boolean,archiveAt:string|null=null){
  if(!uuid.test(id)||!["archive","restore","unpublish","republish"].includes(action)||typeof reason!=="string"||reason.length>2000||typeof reviewed!=="boolean")return {ok:false as const};

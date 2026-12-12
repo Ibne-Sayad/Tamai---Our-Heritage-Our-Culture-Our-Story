@@ -1,4 +1,4 @@
-import {publicAdminKeys} from "@/lib/member-badges";
+import {publicRoleBadges} from "@/lib/member-badges";
 import {notFound} from "next/navigation";
 import {serverSupabase} from "@/lib/supabase/server";
 import {PublicMemberProfile} from "@/components/public-member-profile";
@@ -20,6 +20,6 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
  }catch{return <PublicMemberProfile state="error"/>;}
  if(result.error)return <PublicMemberProfile state="error"/>;
  if(!result.data)notFound();
- const admins=client?await publicAdminKeys(client,[result.data.member_key]):new Set<string>();
- return <PublicMemberProfile member={result.data} isAdmin={admins.has(result.data.member_key)}/>;
+ const admins=client?await publicRoleBadges(client,[result.data.member_key]):new Map<string,string>();
+ return <PublicMemberProfile member={result.data} isAdmin={admins.has(result.data.member_key)} superAdmin={admins.get(result.data.member_key)==="super_admin"}/>;
 }

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');
 const jsx=require('react/jsx-runtime'),{renderToStaticMarkup}=require('react-dom/server');
-function load(path,requires){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>requires[id],Intl});return exports;}
+function load(path,requires){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:requires[id],Intl});return exports;}
 (async()=>{
  const key='a'.repeat(32),member={member_key:key,full_name:'Test <Member>',avatar_url:null,para:'Test Para',para_bn:'\u09aa\u09be\u09dc\u09be',school:'Test School',current_city:'Test City',current_country:'Test Country',relationship_to_tamai:'born',join_year:2026};
  const content=load('src/content/community.ts',{}).communityTranslations;
@@ -24,10 +24,10 @@ function load(path,requires){const exports={};vm.runInNewContext(ts.transpileMod
  for(const id of ['bad','a'.repeat(31),'A'.repeat(32),'11111111-1111-4111-8111-111111111111',"' OR true --"]){await assert.rejects(()=>get(id),/NOT_FOUND/);}
  assert.equal((await get(key)).props.state,'setup');
  let result={data:member,error:null};
- let badgeResult={data:[{member_key:key,is_admin:true}],error:null};
- client={rpc:(name,args)=>{if(name==='public_member_badges'){assert.equal(args.p_member_keys[0],key);return Promise.resolve(badgeResult);}calls++;assert.equal(name,'public_member_profile_details');assert.equal(args.p_member_key,key);return {maybeSingle:async()=>result};}};
+ let badgeResult={data:[{member_key:key,badge:'super_admin'}],error:null};
+ client={rpc:(name,args)=>{if(name==='public_member_role_badges'){assert.equal(args.p_member_keys[0],key);return Promise.resolve(badgeResult);}calls++;assert.equal(name,'public_member_profile_details');assert.equal(args.p_member_key,key);return {maybeSingle:async()=>result};}};
  const page=await get(key);assert.equal(page.type,Profile);assert.equal(page.props.member,member);assert.equal(calls,1);assert.equal(page.props.isAdmin,true);
- for(const row of [{member_key:key,is_admin:false},{member_key:key,is_admin:'true'},{member_key:'b'.repeat(32),is_admin:true}]){badgeResult={data:[row],error:null};assert.equal((await get(key)).props.isAdmin,false);}
+ for(const row of [{member_key:key,badge:'user'},{member_key:key,badge:'invalid'},{member_key:'b'.repeat(32),badge:'super_admin'}]){badgeResult={data:[row],error:null};assert.equal((await get(key)).props.isAdmin,false);}
  badgeResult={data:null,error:{message:'PRIVATE ERROR'}};assert.equal((await get(key)).props.isAdmin,false);
  result={data:null,error:null};await assert.rejects(()=>get(key),/NOT_FOUND/);
  result={data:member,error:{message:'PRIVATE DATABASE DETAILS'}};assert.equal((await get(key)).props.state,'error');assert.equal((await get(key)).props.member,undefined);

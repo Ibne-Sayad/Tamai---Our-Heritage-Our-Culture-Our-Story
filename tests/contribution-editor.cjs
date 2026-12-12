@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function load(path,requires){
- const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>id==='./policy-links'?{PolicyLinks:()=>null}:requires[id],Error,window:{addEventListener(){},removeEventListener(){}},URL:{createObjectURL:()=>"blob:preview",revokeObjectURL(){}},crypto:{randomUUID:()=>"file-"+Math.random()}});return exports;
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:id==='@/content/publishing'?load('src/content/publishing.ts',{}):id==='./policy-links'?{PolicyLinks:()=>null}:requires[id],Error,window:{addEventListener(){},removeEventListener(){}},URL:{createObjectURL:()=>"blob:preview",revokeObjectURL(){}},crypto:{randomUUID:()=>"file-"+Math.random()}});return exports;
 }
 const {communityTranslations}=load('src/content/community.ts',{});
-function mount(locale,initial,initialMedia=[],adminMode=false){
+function mount(locale,initial,initialMedia=[],adminMode=false,role='user'){
  const state=[],effects=[],pending=[];let cursor=0,effectCursor=0,tree;
  const calls=[],routes=[];let media=initialMedia,registrationError=false,cleanupThrows=false,uploadFails=false,serial=0;
  const react={
@@ -23,11 +23,11 @@ function mount(locale,initial,initialMedia=[],adminMode=false){
  const jsx=(type,props)=>({type,props});
  const {ContributionEditor}=load('src/components/contribution-editor.tsx',{
   react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{},'next/navigation':{useRouter:()=>({replace:path=>routes.push(path),push:path=>routes.push(path),refresh:()=>routes.push('refresh')})},
-  '@/lib/supabase/client':{browserSupabase:()=>client},
+  '@/app/contribution-actions':{refreshContribution:async()=>{},finalizeContribution:async(id,data,publish)=>{calls.push({name:'finalize_contribution',args:{p_id:id,p_data:data,p_publish:publish}});return{ok:true,record:{...record,...data,status:publish?'published':'submitted'}};}},'@/lib/supabase/client':{browserSupabase:()=>client},
   '@/lib/supabase/uploads':{prepareUpload:async file=>{if(file.type==='bad')throw new Error('file');return{file,extension:file.type==='application/pdf'?'pdf':'webp'};}},
   '@/lib/contribution-attachments':{attachPending:async(c,id,owner,item,admin)=>{calls.push({name:'upload',admin,bucket:item.file.type==='application/pdf'?'contribution-documents':'contribution-images',folder:owner+'/'+id});if(registrationError)throw new Error('interrupted');return{id:'media-'+(++serial),bucket:item.file.type==='application/pdf'?'contribution-documents':'contribution-images',path:owner+'/'+id+'/'+item.id,original_name:item.file.name};}},
-  '@/types/community':{contributionTypes:['history']},'./language-provider':{useLanguage:()=>({copy:{community:communityTranslations[locale],public:{contribution:{types:['History']}}}})},
-  './auth-provider':{useAuth:()=>({user:{id:'owner-id'},loading:false})},'./community-shared':{PrivateMedia}
+  '@/types/community':{contributionTypes:['history']},'./language-provider':{useLanguage:()=>({locale,copy:{community:communityTranslations[locale],public:{contribution:{types:['History']}}}})},
+  './auth-provider':{useAuth:()=>({user:{id:'owner-id'},profile:{id:'owner-id',role},loading:false})},'./community-shared':{PrivateMedia}
  });
  function render(){cursor=0;effectCursor=0;tree=ContributionEditor({initial,adminMode});while(pending.length)pending.shift()();return tree;}
  function nodes(node){if(!node||typeof node!=='object')return[];if(Array.isArray(node))return node.flatMap(n=>nodes(n));return[node,...nodes(node.props?.children)];}
@@ -39,61 +39,32 @@ function mount(locale,initial,initialMedia=[],adminMode=false){
  function fill(){for(const n of nodes(tree)){if(n.type==='input'&&n.props.required)n.props.onChange({target:{value:'Title'}});if(n.type==='textarea'&&n.props.required)n.props.onChange({target:{value:'Source and story'}});if(n.type==='input'&&n.props.type==='checkbox')n.props.onChange({target:{checked:true}});}render();}
 
  render();
- return{render,find,fileInput,status,select,save,fill,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
+ return{render,find,fileInput,status,select,save,fill,calls,routes,PrivateMedia,record,setMedia:value=>{media=value;},recover:()=>{registrationError=false;cleanupThrows=false;},failRegistration:()=>{registrationError=true;cleanupThrows=true;},failUpload:()=>{uploadFails=true;}};
 }
 (async()=>{
  for(const locale of ['en','bn']){
-  const t=communityTranslations[locale],app=mount(locale);
-  for(const owner of ['owner-id','other-author'])for(const status of ['submitted','under_review','approved']){
+  const t=communityTranslations[locale],p=load('src/content/publishing.ts',{}).publishingUi[locale];
+  for(const owner of ['owner-id','other-author'])for(const status of ['submitted','under_review','approved','published','archived','unpublished']){
    const initial={id:'contribution-id',user_id:owner,status,title:'Title',description:'Original text',source_information:'Source',good_faith:true,rights_confirmed:true,contribution_type:'history',updated_at:'2026-12-06T00:00:00Z'};
    const item={id:'persisted',bucket:'contribution-documents',path:owner+'/contribution-id/saved.pdf',original_name:'saved.pdf'};
-   const admin=mount(locale,initial,[item],true);await tick();admin.render();
-   assert.equal(admin.fileInput().props.disabled,false);
-   assert(admin.find(n=>n.type==='button'&&n.props.children===t.cancel));
-   assert(!admin.find(n=>n.type==='button'&&n.props.children===t.submitReview));
-   assert(admin.find(n=>n.type==='input'&&n.props.type==='checkbox').props.disabled);
-   await admin.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();admin.render();
-   assert.equal(admin.calls.length,0,'Removal is queued until Save Changes');
-   await admin.select('image/jpeg');await admin.select('application/pdf');
-   assert.equal(admin.calls.length,0,'Admin selection remains local until save');
-   await admin.save();assert.equal(admin.status(),t.changesSaved);
-   assert.equal(admin.calls[0].name,'admin_edit_contribution');assert.equal(admin.calls[0].args.p_updated_at,initial.updated_at);
-   assert(!admin.calls.some(c=>c.name==='save_contribution'));
-   const removalIndex=admin.calls.findIndex(c=>c.name==='admin_remove_media'),deleteIndex=admin.calls.findIndex(c=>c.name==='storage.remove');assert(removalIndex>=0&&removalIndex<deleteIndex);
-   assert(admin.calls.filter(c=>c.name==='upload').every(c=>c.folder===owner+'/contribution-id'&&c.admin===true));
-   assert(admin.routes.includes('refresh'));
-   const cancel=mount(locale,initial,[item],true);await tick();cancel.render();await cancel.select('image/jpeg');
-   cancel.find(n=>n.type==='button'&&n.props.children===t.cancel).props.onClick();assert.equal(cancel.calls.length,0);assert.equal(cancel.routes[0],'/admin/contribution-id');
+   const admin=mount(locale,initial,[item],true);await tick();admin.render();assert.equal(admin.fileInput().props.disabled,false);
+   await admin.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();admin.render();await admin.select('image/jpeg');assert.equal(admin.calls.length,0,'Admin edits/uploads remain staged until Save Changes');await admin.save();assert.equal(admin.status(),t.changesSaved);
+   assert.equal(admin.calls[0].name,'admin_edit_contribution');assert.equal(admin.calls[0].args.p_updated_at,initial.updated_at);assert(!admin.calls.some(c=>c.name==='save_contribution'));
+   assert(admin.calls.findIndex(c=>c.name==='admin_remove_media')<admin.calls.findIndex(c=>c.name==='storage.remove'));
+   assert(admin.calls.filter(c=>c.name==='upload').every(c=>c.folder===owner+'/contribution-id'&&c.admin));
+   const cancel=mount(locale,initial,[item],true);await tick();cancel.render();await cancel.select('image/jpeg');cancel.find(n=>n.type==='button'&&n.props.children===t.cancel).props.onClick();assert.equal(cancel.calls.length,0);assert.equal(cancel.routes[0],'/admin/contribution-id');
   }
-  const published=mount(locale,{...app.record,status:'published'},[],true);await tick();published.render();assert.equal(published.fileInput().props.disabled,true);await published.save();assert.equal(published.calls.length,0);
-
-  assert.equal(app.fileInput().props.disabled,false,'New contributions can select files');
-  await app.select('image/jpeg');await app.select('application/pdf');
-  assert.equal(app.calls.length,0,'Selection does not upload before saving');
-  assert(app.find(n=>n.type==='img'&&n.props.src==='blob:preview'));
-  app.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();await tick();app.render();
-  assert.equal(app.calls.length,0,'Unsaved files can be removed locally');
-  await app.select('image/jpeg');
-  await app.save(true);assert.equal(app.status(),t.confirmRequired);assert.equal(app.calls.length,0);
-  app.fill();await app.save();
-  assert.equal(app.calls[0].name,'save_contribution');assert.equal(app.calls[0].args.p_submit,false);
-  assert.equal(app.calls.filter(c=>c.name==='upload').length,2);
-  assert.equal(app.status(),t.draftSaved);assert.equal(app.routes.length,1);
-  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));
-  assert(app.find(n=>n.type===app.PrivateMedia&&n.props.bucket==='contribution-documents'));
-  await app.save(true);assert.equal(app.status(),t.submitted);
-  assert.equal(app.calls.filter(c=>c.name==='upload').length,2,'Retry/save does not reupload completed files');
-  assert.equal(app.calls.at(-1).args.p_submit,true);assert.equal(app.fileInput().props.disabled,true);
-  const failure=mount(locale);failure.fill();await failure.select('application/pdf');failure.failRegistration();
-  await failure.save(true);assert.equal(failure.status(),t.uploadError);
-  assert(!failure.calls.some(c=>c.name==='save_contribution'&&c.args.p_submit),'Failed attachments prevent submission');
-  assert.equal(failure.routes.length,0,'Failures do not navigate away and discard pending files');
-  const invalid=mount(locale);await invalid.select('bad');assert.equal(invalid.status(),t.fileError);
-  const reopened=mount(locale,{...app.record},[{id:'persisted',bucket:'contribution-documents',path:'owner-id/contribution-id/saved.pdf',original_name:'saved.pdf'}]);
-  await tick();reopened.render();assert(reopened.find(n=>n.type===reopened.PrivateMedia&&n.props.label==='saved.pdf'));
-  await reopened.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();reopened.render();
-  assert(reopened.calls.some(c=>c.name==='remove_media'));assert(reopened.calls.some(c=>c.name==='storage.remove'));
-  const full=mount(locale,{...app.record},Array.from({length:7},(_,i)=>({id:String(i),bucket:'contribution-documents'})));await tick();full.render();await full.select('application/pdf');assert.equal(full.status(),t.limit);
+  for(const role of ['user','admin']){
+   const app=mount(locale,undefined,[],false,role);assert.equal(app.fileInput().props.disabled,false);
+   await app.select('image/jpeg');assert.equal(app.calls[0].name,'save_contribution');assert(app.calls.some(c=>c.name==='upload'));assert(!app.calls.some(c=>c.name==='finalize_contribution'),'Choosing a file never publishes');assert.equal(app.routes.length,0,'Background draft does not interrupt the editor');
+   app.fill();await app.select('application/pdf');assert(app.find(n=>n.type===app.PrivateMedia&&n.props.image));const count=app.calls.filter(c=>c.name==='upload').length;
+   await app.save(true);assert.equal(app.calls.at(-1).name,'finalize_contribution');assert.equal(app.calls.at(-1).args.p_publish,role==='admin');assert.equal(app.calls.filter(c=>c.name==='upload').length,count);assert.equal(app.status(),role==='admin'?p.success:p.ready);assert.equal(app.fileInput().props.disabled,true);
+  }
+  const failure=mount(locale);failure.fill();failure.failRegistration();await failure.select('application/pdf');assert.equal(failure.status(),t.uploadError);await failure.save(true);assert(!failure.calls.some(c=>c.name==='finalize_contribution'));assert.equal(failure.routes.length,0);failure.recover();await failure.save(true);assert.equal(failure.calls.at(-1).name,'finalize_contribution');
+  const invalid=mount(locale);await invalid.select('bad');assert.equal(invalid.status(),t.fileError);assert.equal(invalid.calls.length,0);
+  const reopened=mount(locale,{...failure.record},[{id:'persisted',bucket:'contribution-documents',path:'owner-id/contribution-id/saved.pdf',original_name:'saved.pdf'}]);await tick();reopened.render();await reopened.find(n=>n.type==='button'&&n.props.children===t.remove).props.onClick();reopened.render();assert(reopened.calls.some(c=>c.name==='remove_media'));assert(reopened.calls.some(c=>c.name==='storage.remove'));
+  const full=mount(locale,{...failure.record},Array.from({length:7},(_,i)=>({id:String(i),bucket:'contribution-documents'})));await tick();full.render();await full.select('application/pdf');assert.equal(full.status(),t.limit);
+  const owner=mount(locale,{...failure.record,status:'published'});await tick();owner.render();assert.equal(owner.fileInput().props.disabled,true);
  }
- console.log('PASS: EN/BN admin own/other save/cancel, queued removals, preserved owner upload paths and published read-only; contributor selection before saving, local preview/removal, save-upload-submit order, validation, failed-upload retention, no repeat completed uploads, reopen/remove and seven-file limit.');
+ console.log('PASS EN/BN contribution editor: initial private upload/preview, admin one-click publish, member one-click submission, no repeated upload, upload-failure retry, file limits/removal, audited admin edit/cancel and regular-owner published read-only.');
 })().catch(error=>{console.error(error);process.exit(1);});

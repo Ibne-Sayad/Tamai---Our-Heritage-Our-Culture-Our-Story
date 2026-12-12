@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');
 const jsx=require('react/jsx-runtime'),{renderToStaticMarkup}=require('react-dom/server');
-function load(file,deps){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>{assert(id in deps,id);return deps[id];},Response,URL,process,Intl});return exports;}
+function load(file,deps){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:id=>{if(id==='@/lib/roles')return require('./fixture-modules.js').roles;if(id==='@/content/admin-management')return require('./fixture-modules.js').adminUi;assert(id in deps,id);return deps[id];},Response,URL,process,Intl});return exports;}
 (async()=>{
  const id='11111111-1111-4111-8111-111111111111',record={id,status:'published',title:'Updated',published_at:'2026-01-01T00:00:00Z'};
  let authenticated=true,result={data:record,error:null},rpcCalls=0,invalidated=[];

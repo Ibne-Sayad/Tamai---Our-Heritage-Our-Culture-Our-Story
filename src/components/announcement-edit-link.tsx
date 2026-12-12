@@ -1,4 +1,5 @@
 "use client";
+import {isAdminRole} from "@/lib/roles";
 import Link from "next/link";
 import {announcementLifecycleTranslations} from "@/content/announcement-lifecycle";
 import {useAuth} from "./auth-provider";
@@ -8,6 +9,6 @@ export function AnnouncementEditLink({id,status="published"}:{id:string;status?:
  const{user,profile,loading}=useAuth();const{locale}=useLanguage();
  // Published detail pages are public; members edit their private drafts in Dashboard.
  // The destination guard and save RPC independently enforce database authorization.
- if(loading||!user||profile?.id!==user.id||profile.role!=="admin")return null;
+ if(loading||!user||profile?.id!==user.id||!isAdminRole(profile.role))return null;
  const l=announcementLifecycleTranslations[locale];return <><Link className="text-link" href={`/admin/announcements/${id}`} prefetch={false}>{announcementTranslations[locale].editAnnouncement}</Link><Link className="text-link" href={`/admin/announcements/${id}?action=${status==="archived"?"restore":"archive"}#announcement-lifecycle`} prefetch={false}>{status==="archived"?l.restore:l.archive}</Link><Link className="text-link" href={`/admin/announcements/${id}?action=unpublish#announcement-lifecycle`} prefetch={false}>{l.unpublish}</Link></>;
 }

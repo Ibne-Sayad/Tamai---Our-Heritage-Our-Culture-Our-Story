@@ -1,3 +1,4 @@
+import type {AdminApplication} from "./admin-management";
 import type {FeaturedMember} from "./community";
 import type {Announcement,AnnouncementEvent,PublicAnnouncement,AnnouncementInformation,AnnouncementRemovalRequest,AnnouncementRemovalEvent} from "./announcements";
 import type { Profile,PublicMember,Para,Contribution,Media,Member,PublishedContribution,PublishedArchiveEntry,ReviewEvent } from "./community";
@@ -8,6 +9,18 @@ export type Database = { public:{
  Tables:{contact_requests:Table<ContactRequest>;contact_events:Table<ContactEvent>;announcement_removal_requests:Table<AnnouncementRemovalRequest>;announcement_removal_events:Table<AnnouncementRemovalEvent>;announcements:Table<Announcement>;announcement_events:Table<AnnouncementEvent>;contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
+ apply_for_admin:{Args:{p_message:string};Returns:undefined};
+ my_admin_applications:{Args:Record<string,never>;Returns:AdminApplication[]};
+ reserve_admin_reauthentication:{Args:Record<string,never>;Returns:undefined};
+ manage_admin_role:{Args:{p_target:string;p_grant:boolean;p_reason:string};Returns:undefined};
+ review_admin_application:{Args:{p_id:string;p_approve:boolean;p_notes:string};Returns:undefined};
+ admin_management_data:{Args:{p_page?:number;p_search?:string};Returns:Json};
+ public_member_role_badges:{Args:{p_member_keys:string[]};Returns:{member_key:string;badge:string}[]};
+ finalize_contribution:{Args:{p_id:string;p_data:Json;p_publish:boolean};Returns:Contribution[]};
+ finalize_announcement:{Args:{p_id:string|null;p_data:Json;p_publish:boolean;p_updated_at?:string};Returns:Announcement[]};
+ publish_reviewed_contribution:{Args:{p_id:string;p_notes:string};Returns:Contribution[]};
+ publish_reviewed_announcement:{Args:{p_id:string;p_notes:string;p_data?:Json;p_updated_at?:string};Returns:Announcement[]};
+ admin_contribution_lifecycle:{Args:{p_id:string;p_action:string;p_reason:string};Returns:Contribution[]};
  submit_contact_request:{Args:{p_topic:string;p_message:string;p_reply_email:string;p_reference:string;p_client_hash:string};Returns:undefined};
  review_contact_request:{Args:{p_id:string;p_action:string;p_notes?:string};Returns:undefined};
  announcement_feed:{Args:{p_page?:number;p_id?:string;p_limit?:number;p_category?:string;p_pinned?:boolean;p_view?:string};Returns:PublicAnnouncement[]};
