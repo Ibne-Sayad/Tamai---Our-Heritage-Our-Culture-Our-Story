@@ -1,4 +1,5 @@
 "use client";
+import {DeletePostButton} from "./delete-post-button";
 import {isAdminRole} from "@/lib/roles";
 import {PolicyLinks} from "./policy-links";
 import {publishingUi,publishingFilters,publishingStates} from "@/content/publishing";
@@ -56,6 +57,7 @@ export function AnnouncementEditor({initial=null,role,userId,review=false}:{init
  {review&&owner&&!isAdminRole(role)&&<p className="public-notice">{c.noSelfReview}</p>}
  {isAdminRole(role)&&record?.status==="published"&&<button type="button" disabled={busy||dirty} onClick={()=>void mutate(undefined,!record.is_pinned)}>{record.is_pinned?t.unpin:t.pin}</button>}
  {message&&<p className="public-notice" role={error?"alert":"status"}>{message}</p>}
+ {role==="super_admin"&&record&&<DeletePostButton kind="announcement" id={record.id} disabled={busy}/>}
  {isAdminRole(role)&&record&&<AnnouncementLifecycleControls record={record} disabled={busy||dirty} onChange={next=>{setRecord(next);setForm(values(next));setNotes("");setAuditPage(0);}}/>}
  {record&&<section className="announcement-history"><h2>{t.history}</h2>{historyError?<p role="alert">{c.historyRefreshError}</p>:!events.length?<p>{t.noHistory}</p>:<ol>{events.slice(0,12).map(event=><li key={event.id}><time dateTime={event.created_at}>{new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(event.created_at))}</time><p>{event.from_status?label(event.from_status):label("draft")}{" "}<SymbolIcon name="arrow-right"/>{" "}{label(event.to_status)}</p><small>{t.changed}: {Object.keys(event.after_values).filter(k=>["title","body","category","permission_basis","source_information","permission_confirmed","family_authorized","is_pinned","status","published_at","relevant_date","relevant_time","location_text","photo_path","archive_at","event_ends_at","expires_at","pin_until","lifecycle_reason","public_authorized"].includes(k)&&JSON.stringify(event.before_values?.[k])!==JSON.stringify(event.after_values[k])).map(k=>(({title:c.title,body:t.body,category:t.category,permission_basis:t.basis,source_information:t.source,permission_confirmed:t.consent,family_authorized:t.family,is_pinned:t.pinned,status:c.status,published_at:c.publicationDate,relevant_date:t.relevantDate,relevant_time:t.relevantTime,location_text:t.location,photo_path:t.photo,archive_at:l.archiveAt,event_ends_at:l.eventEnds,expires_at:l.expires,pin_until:l.pinUntil,lifecycle_reason:l.reason,public_authorized:l.reviewed} as Record<string,string>)[k]??c.save)).join(", ")}</small></li>)}</ol>}<Pagination page={auditPage} hasNext={events.length>12&&auditPage<10000} onChange={setAuditPage}/></section>}
  </CommunityPage>;

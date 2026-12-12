@@ -1,4 +1,5 @@
 "use client";
+import {DeletePostButton} from "./delete-post-button";
 import {SymbolIcon} from "./icon";
 import {useEffect,useState} from "react";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import {publishingUi} from "@/content/publishing";
 import type {Contribution,Media,ReviewEvent} from "@/types/community";
 import {CommunityPage,PrivateMedia} from "./community-shared";
 import {useLanguage} from "./language-provider";
-export function ReviewPanel({initial,media,contributor,events,reviewerId,isAdmin=false}:{initial:Contribution;media:Media[];contributor:string;events:ReviewEvent[];reviewerId:string;isAdmin?:boolean}){
+export function ReviewPanel({initial,media,contributor,events,reviewerId,isAdmin=false,isSuperAdmin=false}:{initial:Contribution;media:Media[];contributor:string;events:ReviewEvent[];reviewerId:string;isAdmin?:boolean;isSuperAdmin?:boolean}){
  const{copy,locale}=useLanguage(),t=copy.community,p=publishingUi[locale],router=useRouter();
  const[record,setRecord]=useState(initial),[notes,setNotes]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const[reviewHistory,setReviewHistory]=useState(events),[historyError,setHistoryError]=useState(false);
@@ -34,6 +35,7 @@ export function ReviewPanel({initial,media,contributor,events,reviewerId,isAdmin
  {record.status==="published"&&<Link href={"/archive/"+record.id} className="text-link">{t.viewArchive}</Link>}
  <dl className="public-facts community-review-facts">{[[t.contributor,contributor],[t.type,copy.public.contribution.types[["history","story","institution","photo","textile","culture","correction","other"].indexOf(record.contribution_type)]],[t.period,record.approximate_year],[t.location,record.location_text],[t.source,record.source_information],[t.notes,record.additional_notes],[t.reviewerNotes,record.reviewer_notes]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl>
  <p className="community-story-text">{record.description}</p><h2>{t.attachments}</h2><div className="community-review-media">{media.map(m=><div key={m.id}>{m.bucket==="contribution-images"&&<PrivateMedia bucket={m.bucket} path={m.path} label={m.original_name} image/>}<PrivateMedia bucket={m.bucket} path={m.path} label={m.original_name}/></div>)}</div>
+ {isSuperAdmin&&<DeletePostButton kind="contribution" id={record.id} disabled={busy}/>}
  {isAdmin&&["submitted","under_review","approved","published","archived","unpublished"].includes(record.status)&&<Link className="text-link" href={"/admin/"+record.id+"/edit"}>{t.editContribution}</Link>}
  {canPublish&&<div className="community-actions"><button type="button" className="button button-green" disabled={busy} onClick={()=>decide("published")}>{p.approve}</button></div>}
  {eligible&&!own&&<details><summary>{t.statuses.needs_changes}</summary><form className="community-review-form" onSubmit={e=>{e.preventDefault();void decide("needs_changes");}}><label>{t.reviewerNotes}<textarea required rows={4} maxLength={4000} value={notes} onChange={e=>setNotes(e.target.value)}/></label><button disabled={busy}>{t.apply}</button></form></details>}

@@ -9,6 +9,7 @@ export type Database = { public:{
  Tables:{contact_requests:Table<ContactRequest>;contact_events:Table<ContactEvent>;announcement_removal_requests:Table<AnnouncementRemovalRequest>;announcement_removal_events:Table<AnnouncementRemovalEvent>;announcements:Table<Announcement>;announcement_events:Table<AnnouncementEvent>;contribution_edits:Table<{id:number;contribution_id:string;admin_id:string;created_at:string;changes:Json}>;profiles:Table<Profile>;paras:Table<Para>;contributions:Table<Contribution>;contribution_media:Table<Media>;review_events:Table<ReviewEvent>};
  Views:Record<string,never>;Enums:Record<string,never>;CompositeTypes:Record<string,never>;
  Functions:{
+ delete_post:{Args:{p_kind:"announcement"|"contribution";p_id:string};Returns:undefined};
  apply_for_admin:{Args:{p_message:string};Returns:undefined};
  my_admin_applications:{Args:Record<string,never>;Returns:AdminApplication[]};
  reserve_admin_reauthentication:{Args:Record<string,never>;Returns:undefined};
