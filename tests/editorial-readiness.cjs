@@ -17,7 +17,7 @@ function load(file){
   }
   return require(id);
  };
- vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:req,Intl,URL});return exports;
+ vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:req,Intl,URL,process:{env:{}}});return exports;
 }
 translations=load('src/content/translations.ts').translations;
 const registry=load('src/content/editorial.ts');

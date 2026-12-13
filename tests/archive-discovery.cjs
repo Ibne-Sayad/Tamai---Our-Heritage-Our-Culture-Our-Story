@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 function load(file,deps={},globals={}){
- const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:deps[id]??require(id),Intl,...globals});return exports;
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>(id==='@/content/contribution-categories'||id==='./contribution-categories')?require('./fixture-modules.js').contributionCategories:id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:deps[id]??require(id),Intl,URL,...globals});return exports;
 }
 const domain=load('src/types/community.ts'),{communityTranslations}=load('src/content/community.ts');
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',image='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -9,8 +9,8 @@ const entry={id,contribution_type:'history',title:'Original title',description:'
 function dependencies(locale,react=React){return {
  react,'next/link':{default:({children,...props})=>React.createElement('a',props,children)},
  'next/image':{default:({src,alt})=>React.createElement('img',{src,alt})},
- '@/types/community':domain,'./community-shared':{CommunityPage:({title,children})=>React.createElement('main',null,React.createElement('h1',null,title),children),Pagination:'pagination'},
- './language-provider':{useLanguage:()=>({locale,copy:{community:communityTranslations[locale],public:{contribution:{types:domain.contributionTypes}}}})},
+ '@/lib/site':{siteUrl:new URL('https://tamai-heritage.vercel.app')},'@/types/community':domain,'./community-shared':{CommunityPage:({title,children})=>React.createElement('main',null,React.createElement('h1',null,title),children),Pagination:'pagination'},
+ './language-provider':{useLanguage:()=>({locale,copy:{community:communityTranslations[locale],nav:['Home'],public:{contribution:{types:domain.contributionTypes}}}})},
  './section-heading':{SectionHeading:()=>null},'./icon':{Arrow:()=>null},
  '@/lib/supabase/client':{browserSupabase:()=>null},
 };}
@@ -42,8 +42,8 @@ function mount(locale,component='PublishedArchive',props={}){
   app.find(n=>n.type==='input').props.onChange({target:{value:'Title 27'}});app.render();
   app.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});app.render();await app.flush();
   assert.equal(app.calls.at(-1).p_search,'Title 27');assert.equal(app.find(n=>n.type?.name==='PublishedCards').props.rows[0].title,'Title 27');
-  for(const category of ['history','culture','story','textile']){const section=mount(locale,'PublishedSection',{category});await section.flush();assert.equal(section.calls[0].p_type,category);}
-  const gallery=mount(locale,'PublishedSection',{imagesOnly:true});await gallery.flush();assert.equal(gallery.calls[0].p_images_only,true);
+  for(const category of ['history','culture','story','textile','institution','photo']){const section=mount(locale,'PublishedSection',{category});await section.flush();assert.equal(section.calls[0].p_type,category);}
+  const gallery=mount(locale,'PublishedSection',{category:'photo'});await gallery.flush();assert.equal(gallery.calls[0].p_images_only,true);
   const actual=load('src/components/published-archive.tsx',dependencies(locale));
   for(const component of ['PublishedCards','PublishedDetail']){
    const html=renderToStaticMarkup(React.createElement(actual[component],component==='PublishedCards'?{rows:[entry]}:{entry}));
@@ -55,7 +55,7 @@ function mount(locale,component='PublishedArchive',props={}){
  for(const [page,category] of [['history-page','history'],['culture-page','culture'],['people-stories-page','story'],['textile-heritage','textile']]){
   const source=fs.readFileSync('src/components/'+page+'.tsx','utf8');assert.equal(source.split(`<PublishedSection category="${category}"/>`).length,2);
  }
- assert(fs.readFileSync('src/components/gallery-page.tsx','utf8').includes('<PublishedSection imagesOnly/>'));
+ assert(fs.readFileSync('src/components/gallery-page.tsx','utf8').includes('<PublishedSection category="photo"/>'));
  const css=fs.readFileSync('src/app/community.css','utf8');assert(css.includes('repeat(3,minmax(0,1fr))'));assert(css.includes('@media(max-width:600px){.published-contribution-grid{grid-template-columns:minmax(0,1fr)'));
 
  // Image proxy returns bytes only and fails closed for missing/unpublished references.

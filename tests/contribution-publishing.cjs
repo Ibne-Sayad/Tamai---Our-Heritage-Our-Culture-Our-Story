@@ -1,13 +1,13 @@
 const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript'), assert = require('node:assert/strict');
 function load(path, requires = {}) {
  const exports = {};
- vm.runInNewContext(ts.transpileModule(fs.readFileSync(path, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022}}).outputText, {exports, require:id=>id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:id==='@/content/publishing'?load('src/content/publishing.ts'):requires[id]});
+ vm.runInNewContext(ts.transpileModule(fs.readFileSync(path, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022}}).outputText, {exports, require:id=>(id==='@/content/contribution-categories'||id==='./contribution-categories')?require('./fixture-modules.js').contributionCategories:id==='@/lib/roles'?require('./fixture-modules.js').roles:id==='@/content/admin-management'?require('./fixture-modules.js').adminUi:id==='@/content/publishing'?load('src/content/publishing.ts'):requires[id]});
  return exports;
 }
 const domain = load('src/types/community.ts'), {communityTranslations} = load('src/content/community.ts');
-function mount(locale, status = 'under_review', own = false, forbidden = false, historyFails = false, isAdmin = false) {
+function mount(locale, status = 'under_review', own = false, forbidden = false, historyFails = false, isAdmin = false, category='history') {
  const state = [], calls = []; let cursor = 0, tree;
- const initial = {id: 'review-id', user_id: 'owner-id', title: 'Review fixture', status, contribution_type: 'history', description: 'Source story'};
+ const initial = {id: 'review-id', user_id: 'owner-id', title: 'Review fixture', status, contribution_type: category, description: 'Source story'};
  const original = {id: 1, contribution_id: initial.id, from_status: 'submitted', to_status: 'under_review', notes: 'Original history'};
  let stored = initial, storedEvents = [original];async function publish(id,notes){calls.push({name:'publish_reviewed_contribution',args:{p_id:id,p_notes:notes}});if(forbidden)return{ok:false};storedEvents=[{id:2,from_status:stored.status,to_status:'published',notes},...storedEvents];stored={...stored,status:'published'};return{ok:true,record:stored};}
  const react = {useEffect() {}, useState(value) {const i = cursor++; if (!(i in state)) state[i] = value; return [state[i], next => {state[i] = next;}];}};
@@ -46,6 +46,7 @@ function mount(locale, status = 'under_review', own = false, forbidden = false, 
    assert.equal(!!button,!own||isAdmin);assert(!app.find(n=>n.type==='select'),'No internal workflow dropdown');
    if(button){await button.props.onClick();app.render();assert.equal(app.calls[0].name,'publish_reviewed_contribution');assert(app.calls.includes('history'));assert(app.calls.includes('refresh'));assert(app.find(n=>n.props?.role==='status'&&n.props.children===p.success));assert(app.find(n=>n.props?.href==='/archive/review-id'));}
   }
+  const correction=mount(locale,'submitted',false,false,false,true,'correction');assert(!correction.find(n=>n.type==='button'&&n.props.children===p.approve),'Corrections have no publish action');const legacyCorrection=mount(locale,'published',false,false,false,true,'correction');assert(!legacyCorrection.find(n=>n.props?.href==='/archive/review-id'),'Private corrections have no public detail link');
   const denied=mount(locale,'submitted',false,true);await denied.find(n=>n.type==='button'&&n.props.children===p.approve).props.onClick();denied.render();assert(denied.find(n=>n.props?.children===t.error));assert(!denied.calls.includes('history'));
   const unavailable=mount(locale,'under_review',false,false,true);await unavailable.find(n=>n.type==='button'&&n.props.children===p.approve).props.onClick();unavailable.render();assert(unavailable.find(n=>n.props?.children===p.success));assert(unavailable.find(n=>n.props?.role==='alert'&&n.props.children===t.historyRefreshError));
   const changes=mount(locale,'submitted');changes.notes('Correction needed');await changes.submit();assert.equal(changes.calls[0].args.p_status,'needs_changes');

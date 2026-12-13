@@ -21,7 +21,7 @@ export function GalleryPage(){
    <p className="gallery-result-count" aria-live="polite">{t.count}: {new Intl.NumberFormat(locale).format(visible.length)}</p>
    {visible.length?<div className="public-gallery-grid">{visible.map(image=><EditorialPhotograph key={image.id} image={image}/>)}</div>:<p className="public-notice">{e.empty}</p>}
   </section>
-  <PublishedSection imagesOnly/>
+  <PublishedSection category="photo"/>
   <section className="public-tinted section"><div className="container public-columns"><SectionHeading eyebrow={t.wantedLabel} title={t.wantedTitle}/><div><p>{t.wantedText}</p><ul className="public-topic-list">{t.wantedItems.map(item=><li key={item}>{item}</li>)}</ul><Link className="button button-green gallery-contribute-link" href="/contribute">{t.cta}<Arrow/></Link></div></div></section>
  </PublicShell>;
 }

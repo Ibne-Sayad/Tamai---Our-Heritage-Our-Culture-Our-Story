@@ -277,6 +277,7 @@ const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const
  await require("./post-deletion-security.cjs")({db,as,proxyHeaders});
  await require("./consent-security.cjs")({db,as,proxyHeaders});
  await require("./announcement-priority-security.cjs")({db,as,proxyHeaders});
+ await require("./contribution-category-security.cjs")({db,as,proxyHeaders});
  await db.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});

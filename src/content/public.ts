@@ -1,3 +1,4 @@
+import {contributionCategories,contributionCategoryIds} from "./contribution-categories";
 import type { Locale } from "./translations";
 const en = {
  common: {
@@ -41,7 +42,7 @@ const en = {
  contribution: {
   title: "Contribute to Tamai", subtitle: "Help preserve our village history, culture and memories.", eyebrow: "AN ARCHIVE WE BUILD TOGETHER", art: "Your memory.\nOur shared story.",
   introLabel: "EVERY CONTRIBUTION MATTERS", introTitle: "One person cannot\nremember a village alone.", intro: "People from Tamai, former residents, families and anyone connected to the village can help preserve its history. A small detail, a photograph with a name or a correction supported by a source can make the archive more useful.",
-  typesTitle: "What would you like to share?", types: ["Submit Historical Information", "Share a Story or Memory", "Submit Institution Information", "Submit Old Photos", "Share Lungi & Textile Heritage", "Submit Cultural Information", "Suggest a Correction", "Submit Other Information"],
+  typesTitle: "What would you like to share?", types: contributionCategoryIds.map<string>(id=>contributionCategories[id].label.en),
   formLabel: "PREPARE A CONTRIBUTION", formTitle: "Start with what you know.", formNotice: "Sign in to save drafts, upload images or PDFs and submit your contribution for review.",
   fields: { type: "Contribution type", title: "Title", description: "Description / Story", period: "Approximate year or time period", location: "Relevant area / location within Tamai", source: "Source of information", name: "Contributor name", email: "Email", phone: "Phone (optional)", notes: "Additional notes (optional)" },
   optional: "Optional", required: "Fields marked * are required.", select: "Choose a contribution type", images: "Image upload", documents: "Supporting document", uploadNote: "Images and PDFs can be attached to your contribution. File type, size and attachment limits apply.",
@@ -94,7 +95,7 @@ const bn: typeof en = {
  contribution: {
   title: "তামাইয়ের জন্য তথ্য দিন", subtitle: "আমাদের গ্রামের ইতিহাস, সংস্কৃতি ও স্মৃতি সংরক্ষণে অংশ নিন।", eyebrow: "একসঙ্গে গড়া একটি আর্কাইভ", art: "আপনার স্মৃতি।\nআমাদের গল্প।",
   introLabel: "প্রতিটি অবদান মূল্যবান", introTitle: "একা একজনের পক্ষে\nপুরো গ্রাম মনে রাখা সম্ভব নয়।", intro: "তামাইয়ের মানুষ, সাবেক বাসিন্দা, পরিবার ও গ্রামের সঙ্গে যুক্ত যে কেউ ইতিহাস সংরক্ষণে সাহায্য করতে পারেন। ছোট একটি তথ্য, নামসহ একটি ছবি বা সূত্রসমর্থিত সংশোধনও আর্কাইভকে সমৃদ্ধ করতে পারে।",
-  typesTitle: "কী শেয়ার করতে চান?", types: ["ইতিহাসের তথ্য দিন", "গল্প বা স্মৃতি শেয়ার করুন", "প্রতিষ্ঠানের তথ্য দিন", "পুরোনো ছবি দিন", "তাঁত ও লুঙ্গি শিল্পের তথ্য দিন", "সংস্কৃতি ও ঐতিহ্যের তথ্য দিন", "ভুল তথ্য সংশোধনের প্রস্তাব দিন", "অন্যান্য তথ্য দিন"],
+  typesTitle: "কী শেয়ার করতে চান?", types: contributionCategoryIds.map<string>(id=>contributionCategories[id].label.bn),
   formLabel: "অবদান প্রস্তুত করুন", formTitle: "যা জানেন, তা দিয়েই শুরু করুন।", formNotice: "সাইন ইন করে খসড়া সংরক্ষণ, ছবি বা পিডিএফ আপলোড এবং পর্যালোচনার জন্য অবদান জমা দিন।",
   fields: { type: "অবদানের ধরন", title: "শিরোনাম", description: "বিবরণ / গল্প", period: "আনুমানিক বছর বা সময়কাল", location: "তামাইয়ের সংশ্লিষ্ট এলাকা / স্থান", source: "তথ্যের উৎস", name: "অবদানকারীর নাম", email: "ইমেইল", phone: "ফোন (ঐচ্ছিক)", notes: "অতিরিক্ত মন্তব্য (ঐচ্ছিক)" },
   optional: "ঐচ্ছিক", required: "* চিহ্নিত ঘরগুলো পূরণ করা প্রয়োজন।", select: "অবদানের ধরন বেছে নিন", images: "ছবি আপলোড", documents: "সহায়ক দলিল", uploadNote: "অবদানে ছবি ও পিডিএফ যুক্ত করা যায়। ফাইলের ধরন, আকার ও সংখ্যার সীমা প্রযোজ্য।",

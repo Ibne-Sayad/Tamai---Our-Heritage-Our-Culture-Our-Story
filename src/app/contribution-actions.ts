@@ -3,7 +3,7 @@ import {isAdminRole} from "@/lib/roles";
 import {revalidatePath} from "next/cache";
 import {serverSupabase} from "@/lib/supabase/server";
 import type {Json} from "@/types/database";
-function invalidate(id:string){for(const path of ["/","/archive",`/archive/${id}`,"/history","/culture","/people-stories","/lungi-textile","/gallery","/dashboard",`/dashboard/contributions/${id}`,"/admin",`/admin/${id}`])revalidatePath(path);}
+function invalidate(id:string){for(const path of ["/","/archive",`/archive/${id}`,"/history","/culture","/people-stories","/lungi-textile","/institutions","/gallery","/dashboard",`/dashboard/contributions/${id}`,"/admin",`/admin/${id}`])revalidatePath(path);}
 export async function finalizeContribution(id:string,data:Json,publish:boolean){
  const client=await serverSupabase();if(!client)return {ok:false as const};const identity=await client.auth.getUser();if(identity.error||!identity.data.user)return {ok:false as const};
  const result=await client.rpc("finalize_contribution",{p_id:id,p_data:data,p_publish:publish}).single();if(result.error||!result.data)return {ok:false as const};invalidate(id);return {ok:true as const,record:result.data};

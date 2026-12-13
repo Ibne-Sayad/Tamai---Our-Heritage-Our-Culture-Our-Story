@@ -10,6 +10,6 @@ export async function publicPageMetadata(path:SeoPath){
  if(path==="/archive")index=(await publicArchive()).rows.length>0;
  if(path==="/announcements")index=(await publicAnnouncements()).rows.length>0;
  if(path==="/people-stories")index=(await publicArchive(undefined,0,"story")).rows.length>0;
- if(path==="/gallery")index=publicEditorialPhotographs("gallery").length>0||(await publicArchive(undefined,0,"",true)).rows.length>0;
+ if(path==="/gallery")index=publicEditorialPhotographs("gallery").length>0||(await publicArchive(undefined,0,"photo",true)).rows.length>0;
  return pageMetadata(path,copy.title,copy.description,locale,index);
 }

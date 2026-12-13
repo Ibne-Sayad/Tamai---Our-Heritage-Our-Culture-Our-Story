@@ -1,4 +1,5 @@
 "use client";
+import {PublishedSection} from "./published-archive";
 import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Header, Footer } from "./site-shell";
@@ -38,6 +39,6 @@ export function InstitutionsPage() {
       <section className="container section institution-directory" id="institution-directory"><SectionHeading eyebrow={t.directoryLabel} title={t.directoryTitle} text={t.directoryText}/>
         <p className="directory-preview-notice">{t.directoryNotice}</p><a className="text-link" href="#institution-categories">{t.explore}<span aria-hidden="true"><SymbolIcon name="arrow-up"/></span></a>
       </section>
-    </main><Footer/>
+    <PublishedSection category="institution"/></main><Footer/>
   </>;
 }
