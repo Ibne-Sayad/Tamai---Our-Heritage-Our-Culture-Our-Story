@@ -1,5 +1,6 @@
 "use client";
 import {PolicyLinks} from "./policy-links";
+import {InstallApp} from "./install-app";
 import { SymbolIcon } from "./icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -36,5 +37,5 @@ export function Footer() {
   const pathname = usePathname();
   const home = pathname === "/";
   const top = home ? "#home" : pathname === "/history" ? "#history-top" : pathname === "/culture" ? "#culture-top" : pathname === "/lungi-textile" ? "#textile-top" : pathname === "/institutions" ? "#institutions-top" : ["/people-stories", "/gallery", "/contribute"].includes(pathname) ? "#page-top" : "#main";
-  return <footer><div className="container"><div className="footer-main"><div><Wordmark/><p className="footer-tagline">{t.tagline}</p><p>{t.footerNote}</p></div><nav aria-label={t.menu}>{t.nav.slice(1).map((name, i) => <Link href={destination(i + 1)} key={name}>{name}</Link>)}</nav></div><PolicyLinks/><div className="footer-bottom"><span>{t.footerPlace}</span><span>{t.footerEnd}</span><a href={top}>{t.backTop} <SymbolIcon name="arrow-up"/></a></div><div className="developer-credit"><p>{t.community.developerPrefix}<a href="https://ibnesayad.netlify.app/" target="_blank" rel="noopener noreferrer">{t.community.developerName}</a></p><p>{t.community.developerCopyright}</p></div></div></footer>;
+  return <footer><div className="container"><div className="footer-main"><div><Wordmark/><p className="footer-tagline">{t.tagline}</p><p>{t.footerNote}</p></div><nav aria-label={t.menu}>{t.nav.slice(1).map((name, i) => <Link href={destination(i + 1)} key={name}>{name}</Link>)}</nav></div><PolicyLinks/><InstallApp/><div className="footer-bottom"><span>{t.footerPlace}</span><span>{t.footerEnd}</span><a href={top}>{t.backTop} <SymbolIcon name="arrow-up"/></a></div><div className="developer-credit"><p>{t.community.developerPrefix}<a href="https://ibnesayad.netlify.app/" target="_blank" rel="noopener noreferrer">{t.community.developerName}</a></p><p>{t.community.developerCopyright}</p></div></div></footer>;
 }

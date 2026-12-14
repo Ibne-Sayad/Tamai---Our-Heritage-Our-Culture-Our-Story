@@ -13,13 +13,15 @@ import "./announcements.css";
 import "./policies.css";
 import "./mobile.css";
 import "./v2.css";
+import "./pwa.css";
 import { LanguageProvider } from "@/components/language-provider";
 
 const headingFont = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], display: "swap", variable: "--font-heading" });
 const bodyFont = Inter({ subsets: ["latin"], display: "swap", variable: "--font-body" });
 const banglaFont = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-bangla" });
 
-export const metadata = {metadataBase:siteUrl,title:siteName,robots:{index:false,follow:true}};
+export const metadata = {metadataBase:siteUrl,title:siteName,robots:{index:false,follow:true},applicationName:"Tamai Heritage",appleWebApp:{capable:true,title:"Tamai",statusBarStyle:"default" as const},icons:{apple:[{url:"/pwa/apple-touch-icon-v1.png",sizes:"180x180",type:"image/png"}]},other:{"mobile-web-app-capable":"yes"}};
+export const viewport = {themeColor:"#24483c"};
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale=savedLocale((await cookies()).get(languageKey)?.value)??"bn";

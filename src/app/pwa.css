@@ -1,0 +1,4 @@
+.pwa-install{padding-block:12px;border-top:1px solid var(--line);font-size:14px;color:var(--green)}
+.pwa-install button{min-height:44px;padding:8px 0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pwa-install button:hover{color:var(--terracotta)}.pwa-install button:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px}.pwa-install button:disabled{opacity:.6;cursor:wait}
+.pwa-instructions{max-width:65ch;line-height:1.7;overflow-wrap:anywhere}.pwa-instructions p{margin-block:8px}.pwa-instructions[hidden]{display:none}html[lang=bn] .pwa-install{font-size:16px}

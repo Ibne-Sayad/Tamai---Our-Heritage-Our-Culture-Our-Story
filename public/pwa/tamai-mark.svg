@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+ <!-- Existing site-shell Wordmark / globals.css brand-mark, with its textile bars. -->
+ <g transform="rotate(-5 20 20) translate(6 5.5)">
+  <path fill="#a34e2c" d="M0 0h6v29H0zM20 0h6v29h-6z"/>
+  <path fill="#24483c" d="M10 0h6v29h-6z"/>
+  <path stroke="#f8f5ed" stroke-width="2" d="M-3 8h34M-3 22h34"/>
+  <path stroke="#aa694a" stroke-width="2" d="M-3 6h34M-3 20h34"/>
+ </g>
+</svg>
